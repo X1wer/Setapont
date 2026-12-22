@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Sétapont</string>
+    <string name="app_name">Sétappont</string>
 
     <!-- first start -->
-    <string name="welcome_title">Szia! Ez a Sétapont.</string>
+    <string name="welcome_title">Szia! Ez a Sétappont.</string>
     <string name="welcome_1">Megszámolom a lépéseidet. Minden 1000 lépésért 1 pontot kapsz, és ha eléred a napi célodat, még 2-t.</string>
     <string name="welcome_2">A pontokkal új szinteket nyithatsz a Mahjong Nagyiban és a NagyAnyaCsavarban: 1 pont 10 új szintet nyit. Naponta 2 új szint pont nélkül is jár.</string>
     <string name="welcome_3">Ehhez engedélyt kérek a mozgásod (a lépéseid) figyelésére és értesítések küldésére. A lépéseid csak ezen a telefonon maradnak.</string>
@@ -102,7 +102,7 @@
     <string name="ach_day">%1$s lépés egy nap alatt</string>
     <string name="ach_day_desc">Egyetlen nap alatt %1$s lépést tettél.</string>
     <string name="ach_total">Összesen %1$s lépés</string>
-    <string name="ach_total_desc">Mióta a Sétapontot használod, %1$s lépést tettél.</string>
+    <string name="ach_total_desc">Mióta a Sétappontot használod, %1$s lépést tettél.</string>
 
     <!-- points -->
     <string name="how_to_earn">Hogyan kapok pontot?</string>
@@ -187,10 +187,10 @@
 
     <!-- notifications -->
     <string name="channel_steps">Lépésszámlálás</string>
-    <string name="channel_steps_desc">Csendes értesítés, amíg a Sétapont a háttérben számolja a lépéseket.</string>
+    <string name="channel_steps_desc">Csendes értesítés, amíg a Sétappont a háttérben számolja a lépéseket.</string>
     <string name="channel_goal">Elért cél</string>
     <string name="channel_goal_desc">Értesítés, ha elérted a napi célodat.</string>
-    <string name="notif_service_title">A Sétapont számolja a lépéseidet</string>
+    <string name="notif_service_title">A Sétappont számolja a lépéseidet</string>
     <string name="notif_service_text">Ma %1$s lépés · %2$s pont</string>
     <string name="notif_goal_title">Ügyes vagy! Elérted a mai célodat.</string>
     <string name="notif_goal_text">Ma már megvan a %1$s lépés.</string>

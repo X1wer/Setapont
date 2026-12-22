@@ -1,6 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// Sétapont próba-kliens: csak fejlesztéshez és teszteléshez, soha nem kerül kiadásba. Egy külön app, amely
+// Sétappont próba-kliens: csak fejlesztéshez és teszteléshez, soha nem kerül kiadásba. Egy külön app, amely
 // ugyanúgy hívja a pontszolgáltatót, ahogy a játékok fogják, ugyanazzal a kliensosztállyal (../client).
 plugins {
     alias(libs.plugins.android.application)

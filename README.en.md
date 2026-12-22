@@ -1,4 +1,7 @@
-# Walk Points (Sétapont)
+# Walk Points (Sétappont)
+
+The Hungarian name is a pun: *séta* (walk) + *app* + *pont* (point). The technical identifiers (package name
+`hu.ulpifex.setapont`, repository and APK file name) are unchanged since the first version.
 
 [Magyar változat](README.md)
 
@@ -63,7 +66,7 @@ sensor: there the accelerometer path and simulated steps were tried).
 1. Download `Setapont-<version>.apk` from the [releases page](https://github.com/X1wer/Setapont/releases/latest).
 2. Open it on the phone; if asked, allow "Install unknown apps".
 3. On first start, after "Let's start!", allow **physical activity** and **notifications**.
-4. The icon is labelled **Walk Points** (Hungarian: Sétapont).
+4. The icon is labelled **Walk Points** (Hungarian: Sétappont).
 
 Verify the APK with the `SHA256SUMS` file next to the release. The signing certificate's SHA-256 fingerprint:
 `97c630e1a245c6c5244cb21278edd528aba760f8af6a6a969a07dd987376a593`

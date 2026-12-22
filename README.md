@@ -1,4 +1,4 @@
-# Sétapont
+# Sétappont
 
 [English version](README.en.md)
 
@@ -6,6 +6,9 @@ Lépésszámláló Androidra, **gyengénlátóknak és nagyszülőknek tervezve*
 TalkBack-címkék. A lépésekért pont jár, a pontokkal új szinteket lehet nyitni a
 [Mahjong Nagyi](https://github.com/X1wer/Mahjong-Nagyi) és a [NagyAnyaCsavar](https://github.com/X1wer/NagyAnyaCsavar)
 játékban. Eredetileg egy nagymamának készült, hogy a séta és a játék egymást segítse.
+
+A név szójáték: **séta + app + pont**. (A technikai azonosítók – a csomagnév `hu.ulpifex.setapont`, a repó és az
+APK fájlneve – az első változat óta változatlanok, hogy a frissítés és a játékok kapcsolata megmaradjon.)
 
 > **Letöltés:** az aláírt APK a [kiadások oldalán](https://github.com/X1wer/Setapont/releases/latest) érhető el
 > (`Setapont-<verzió>.apk`). A [RepoShelf](https://github.com/X1wer/reposhelf) alkalmazás katalógusába is felkerül.
@@ -17,7 +20,7 @@ játékban. Eredetileg egy nagymamának készült, hogy a séta és a játék eg
 - **Pontok:** minden **1000 lépés 1 pont**, a napi cél elérése **+2 pont**. Az egyenleg és az előzmények
   („Lépésekért +3”, „Napi cél elérve +2”, „Mahjong Nagyi: 41–50. szint −1”) az appban látszanak.
 - **A játékokban:** **1 pont = 10 új szint** a Mahjong Nagyiban vagy a NagyAnyaCsavarban. A játékok naponta 2 új
-  szintet pont nélkül is adnak (Sétapont nélkül csak ennyit). A pont csak a játékos jóváhagyásával fogy.
+  szintet pont nélkül is adnak (Sétappont nélkül csak ennyit). A pont csak a játékos jóváhagyásával fogy.
 - **Grafikon:** az utolsó 7 vagy 30 nap oszlopdiagramja a napi céllal; összesen, átlag, legjobb nap; napi lista.
 - **Elért célok és sorozat:** hány napja egymás után éred el a célt, leghosszabb sorozat, 16 elérhető cél (első cél,
   3/7/14/30 nap egymás után, 10/50/100 elért nap, 5000 és 10 000 lépés egy nap alatt, összesen 10 ezertől 1 millió
@@ -33,11 +36,11 @@ játékban. Eredetileg egy nagymamának készült, hogy a séta és a játék eg
 
 - **Lépésérzékelővel** (`Sensor.TYPE_STEP_COUNTER`): a telefon érzékelője maga számolja a lépéseket, az app
   csak időnként kiolvassa az összesítést. Ez a legpontosabb és a legtakarékosabb út; a legtöbb telefonban van ilyen.
-- Mivel Android 9-től a háttérben futó app semmilyen érzékelőadatot nem kap, a Sétapont egy **csendes, állandó
+- Mivel Android 9-től a háttérben futó app semmilyen érzékelőadatot nem kap, a Sétappont egy **csendes, állandó
   értesítéssel járó előtérszolgáltatást** futtat („health” típus). Ez szinte nem fogyaszt: az érzékelő akár 5 percig
   gyűjti a lépéseket, és 15 percenként (pontatlan riasztással) kéri el őket, közben a processzor alhat. Így jön időben
   a célértesítés, és a lépések a saját napjukra kerülnek.
-- **Újraindítás:** a számláló a telefon újraindításakor nulláról indul; ezt a Sétapont felismeri (`BOOT_COUNT`, az
+- **Újraindítás:** a számláló a telefon újraindításakor nulláról indul; ezt a Sétappont felismeri (`BOOT_COUNT`, az
   eltelt idő, illetve a számláló csökkenése), és kikapcsolás előtt még egyszer kiolvassa a számlálót.
 - **Napváltás:** az érzékelő minden lépéscsomagot időbélyeggel ad át, így a késve érkező, éjfél előtti lépések is az
   előző napra kerülnek.
@@ -48,9 +51,9 @@ játékban. Eredetileg egy nagymamának készült, hogy a séta és a játék eg
 
 ## A játékok és a pontok
 
-A Sétapont egy exportált `ContentProvider`-t ad a játékoknak (`hu.ulpifex.setapont.points`), amely csak a Mahjong
+A Sétappont egy exportált `ContentProvider`-t ad a játékoknak (`hu.ulpifex.setapont.points`), amely csak a Mahjong
 Nagyit és a NagyAnyaCsavart szolgálja ki: minden hívásnál ellenőrzi a hívó csomagnevét és aláíró tanúsítványát. A
-költés atomi, és ugyanaz a vásárlás kétszer soha nem vonódik le. A játékok is ellenőrzik a Sétapont aláírását. A
+költés atomi, és ugyanaz a vásárlás kétszer soha nem vonódik le. A játékok is ellenőrzik a Sétappont aláírását. A
 részletes leírás és a játékokba bemásolható kliensosztály: [INTEGRACIO.md](INTEGRACIO.md),
 [client/…/SetapontClient.kt](client/hu/ulpifex/setapont/client/SetapontClient.kt).
 
@@ -64,7 +67,7 @@ emulátorban nincs lépésérzékelő: ott a gyorsulásmérős út és a szimul�
 1. Töltsd le a `Setapont-<verzió>.apk` fájlt a [kiadások oldaláról](https://github.com/X1wer/Setapont/releases/latest).
 2. Nyisd meg a telefonon; ha kéri, engedélyezd az „Ismeretlen alkalmazások telepítése” lehetőséget.
 3. Első indításkor a „Kezdjük!” gomb után engedélyezd a **testmozgás** figyelését és az **értesítéseket**.
-4. Az ikon felirata: **Sétapont**.
+4. Az ikon felirata: **Sétappont**.
 
 Az APK ellenőrzése: a kiadás melletti `SHA256SUMS` fájl. Az aláíró tanúsítvány SHA-256 ujjlenyomata:
 `97c630e1a245c6c5244cb21278edd528aba760f8af6a6a969a07dd987376a593`

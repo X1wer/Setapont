@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * The points interface from another app, as a game sees it: needs the DEBUG build of Sétapont installed (it trusts
+ * The points interface from another app, as a game sees it: needs the DEBUG build of Sétappont installed (it trusts
  * this probe app and has the adb step simulation). Run:
  *
  *     adb shell am instrument -w hu.ulpifex.setapont.probe.test/androidx.test.runner.AndroidJUnitRunner
@@ -56,7 +56,7 @@ class ProviderContractTest {
 
     @Before
     fun available() {
-        assertTrue("Sétapont (debug build) must be installed", client.isAvailable())
+        assertTrue("Sétappont (debug build) must be installed", client.isAvailable())
     }
 
     @Test
@@ -167,7 +167,7 @@ class ProviderContractTest {
 
     @Test
     fun gameSurvivesWhenSetapontDiesDuringACall() {
-        // Sétapont's process is running; stop it (SIGSTOP), so the next call waits inside it.
+        // Sétappont's process is running; stop it (SIGSTOP), so the next call waits inside it.
         assertNotNull(client.status())
         val pid = shell("pidof hu.ulpifex.setapont").trim()
         assertTrue("pid: '$pid'", pid.matches(Regex("\\d+")))
@@ -177,13 +177,13 @@ class ProviderContractTest {
         val caller = Thread { result.set(client.spendForLevels(id, 300).result) }.apply { start() }
         Thread.sleep(1_500)
         assertTrue("the call should be waiting for the stopped process", caller.isAlive)
-        // Sétapont dies in the middle of the call. With a stable provider connection Android would now kill this
+        // Sétappont dies in the middle of the call. With a stable provider connection Android would now kill this
         // process too ("depends on provider … in dying proc"); with the client's unstable one it survives.
         shell("run-as hu.ulpifex.setapont kill -s KILL $pid")
         caller.join(10_000)
         assertFalse(caller.isAlive)
         assertEquals(Result.UNAVAILABLE, result.get())
-        // Sétapont starts again on the next call, and the interrupted purchase was never booked.
+        // Sétappont starts again on the next call, and the interrupted purchase was never booked.
         assertEquals(Result.NOT_FOUND, client.lookup(id).result)
         assertNotNull(client.status())
     }
@@ -196,11 +196,11 @@ class ProviderContractTest {
         gate.adoptOpenLevelsOnce(70)
         drain()
         gift(1)
-        // Sétapont booked the purchase, then the game died before opening the levels.
+        // Sétappont booked the purchase, then the game died before opening the levels.
         val booked = UUID.randomUUID().toString()
         assertEquals(Result.OK, client.spendForLevels(booked, 71).result)
         prefs.edit().putString("pendingId", booked).commit()
-        // At the next start Sétapont is not there for a while (for example it is being updated).
+        // At the next start Sétappont is not there for a while (for example it is being updated).
         shell("pm disable-user --user 0 hu.ulpifex.setapont")
         try {
             assertEquals(Result.NOT_INSTALLED, gate.recoverPending()!!.result)
@@ -212,7 +212,7 @@ class ProviderContractTest {
         } finally {
             shell("pm enable --user 0 hu.ulpifex.setapont")
         }
-        // Sétapont is back: the levels of the booked purchase open, no new point is taken.
+        // Sétappont is back: the levels of the booked purchase open, no new point is taken.
         assertEquals(Result.ALREADY_DONE, gate.recoverPending()!!.result)
         assertFalse(gate.hasPendingPurchase)
         assertEquals(80, gate.unlockedUpTo)
@@ -258,7 +258,7 @@ class ProviderContractTest {
         gate.adoptOpenLevelsOnce(52)
         drain()
         gift(1)
-        // The game saved the id and Sétapont booked it, then the game died before opening the levels.
+        // The game saved the id and Sétappont booked it, then the game died before opening the levels.
         val booked = UUID.randomUUID().toString()
         assertEquals(Result.OK, client.spendForLevels(booked, 53).result)
         prefs.edit().putString("pendingId", booked).commit()

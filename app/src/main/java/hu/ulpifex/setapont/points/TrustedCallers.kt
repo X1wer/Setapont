@@ -22,11 +22,11 @@ object TrustedCallers {
         Caller("hu.ulpifex.nagyanyacsavar", "7c2d5cd3f7d736a05a55eb1ee14d0d503c72d091bada15b29ac92272638633fe", "NagyAnyaCsavar"),
     )
 
-    /** Accepted only while Sétapont itself is a debug build: debug builds of the games and the test client. */
+    /** Accepted only while Sétappont itself is a debug build: debug builds of the games and the test client. */
     val DEBUG_ONLY = listOf(
         Caller("hu.ulpifex.mahjong", DEBUG_CERT_SHA256, "Mahjong Nagyi"),
         Caller("hu.ulpifex.nagyanyacsavar", DEBUG_CERT_SHA256, "NagyAnyaCsavar"),
-        Caller("hu.ulpifex.setapont.probe", DEBUG_CERT_SHA256, "Sétapont próba"),
+        Caller("hu.ulpifex.setapont.probe", DEBUG_CERT_SHA256, "Sétappont próba"),
     )
 
     fun allowed(debuggable: Boolean) = if (debuggable) RELEASE + DEBUG_ONLY else RELEASE
