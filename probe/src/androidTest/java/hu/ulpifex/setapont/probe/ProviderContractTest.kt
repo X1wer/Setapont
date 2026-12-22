@@ -47,6 +47,16 @@ class ProviderContractTest {
 
     private fun balance() = client.status()!!.balance
 
+    private fun waitUntilSetapontAnswers(timeoutMs: Long = 30_000) {
+        val end = System.currentTimeMillis() + timeoutMs
+        while (client.status() == null && System.currentTimeMillis() < end) Thread.sleep(500)
+    }
+
+    private fun waitUntilSetapontStopped(timeoutMs: Long = 10_000) {
+        val end = System.currentTimeMillis() + timeoutMs
+        while (shell("pidof hu.ulpifex.setapont").isNotBlank() && System.currentTimeMillis() < end) Thread.sleep(200)
+    }
+
     /** Spends everything, so a test starts from 0 points. */
     private fun drain() {
         repeat(10_000) {
@@ -210,7 +220,16 @@ class ProviderContractTest {
             assertEquals(Result.NOT_INSTALLED, gate.buyLevels().result)
             assertEquals(booked, prefs.getString("pendingId", null))
         } finally {
+            // A quick disable + enable can leave Sétappont's process not restarted on API 37: ActivityManager
+            // throws away a process start ("start not valid … seq mismatch") and then waits for the provider until
+            // it times out ("Timeout waiting for provider", every 20 s, until the app is started another way). A
+            // platform race, not an app bug. So: wait until the old process is gone, re-enable, let the package
+            // change settle, then start the process with the debug receiver and wait until the provider answers.
+            waitUntilSetapontStopped()
             shell("pm enable --user 0 hu.ulpifex.setapont")
+            Thread.sleep(1_500)
+            gift(0)
+            waitUntilSetapontAnswers()
         }
         // Sétappont is back: the levels of the booked purchase open, no new point is taken.
         assertEquals(Result.ALREADY_DONE, gate.recoverPending()!!.result)
