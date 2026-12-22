@@ -17,6 +17,7 @@ import java.io.FileInputStream
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * The points interface from another app, as a game sees it: needs the DEBUG build of Sétapont installed (it trusts
@@ -162,6 +163,29 @@ class ProviderContractTest {
         assertEquals(1, results.count { it == Result.OK })
         assertEquals(9, results.count { it == Result.ALREADY_DONE })
         assertEquals(0, balance())
+    }
+
+    @Test
+    fun gameSurvivesWhenSetapontDiesDuringACall() {
+        // Sétapont's process is running; stop it (SIGSTOP), so the next call waits inside it.
+        assertNotNull(client.status())
+        val pid = shell("pidof hu.ulpifex.setapont").trim()
+        assertTrue("pid: '$pid'", pid.matches(Regex("\\d+")))
+        shell("run-as hu.ulpifex.setapont kill -s STOP $pid")
+        val id = UUID.randomUUID().toString()
+        val result = AtomicReference<Result>()
+        val caller = Thread { result.set(client.spendForLevels(id, 300).result) }.apply { start() }
+        Thread.sleep(1_500)
+        assertTrue("the call should be waiting for the stopped process", caller.isAlive)
+        // Sétapont dies in the middle of the call. With a stable provider connection Android would now kill this
+        // process too ("depends on provider … in dying proc"); with the client's unstable one it survives.
+        shell("run-as hu.ulpifex.setapont kill -s KILL $pid")
+        caller.join(10_000)
+        assertFalse(caller.isAlive)
+        assertEquals(Result.UNAVAILABLE, result.get())
+        // Sétapont starts again on the next call, and the interrupted purchase was never booked.
+        assertEquals(Result.NOT_FOUND, client.lookup(id).result)
+        assertNotNull(client.status())
     }
 
     @Test

@@ -5,6 +5,13 @@ fejlesztőinek szól: hogyan kérdezzék le és költsék el a Sétapont (`hu.ul
 szintek megnyitására. A Sétapont kódja ehhez kész és tesztelt; a játékokba egy fájlt kell bemásolni, és néhány helyen
 meghívni.
 
+> **Javítás (2026-12-22, a kliens 2. változata) – a `SetapontClient.kt`-t újra be kell másolni.** Az első változat a
+> `ContentResolver.call`-lal hívott, amely stabil kapcsolatot tart a Sétapont folyamatához: ha az a hívás közben
+> meghalt, az Android a játékot is leállította („depends on provider … in dying proc”). A kliens most instabil
+> kapcsolatot használ (`acquireUnstableContentProviderClient` + `ContentProviderClient.call` + `close()`), így a játék
+> életben marad, és a válasz `UNAVAILABLE` (a függő vásárlást a `recoverPending()` rendezi). A felület és a
+> használat nem változott. (A hibát a Mahjong Nagyi chatje találta.)
+
 ## 1. A szabályok (a felhasználó döntése, 2026-12-22)
 
 A felhasználó szavai szó szerint:
@@ -104,7 +111,7 @@ when {
 | `ALREADY_DONE` | egy korábbi, félbeszakadt vásárlás most rendeződött; a szintek nyitva, **új pont nem fogyott** | mint az OK |
 | `NOT_ENOUGH_POINTS` | közben elfogyott a pont (pl. a másik játékban) | „Nincs elég pontod.” |
 | `NOT_INSTALLED`, `NOT_ALLOWED` | nincs Sétapont, vagy nem a valódi / nem fogad el | „A Sétapont most nem érhető el.” |
-| `UNAVAILABLE` | a hívás megszakadt, az eredmény nem tudható | „Próbáld újra egy kicsit később.” – a vásárlás függőben marad, a következő `buyLevels()`/`recoverPending()` rendezi; **nem von le kétszer** |
+| `UNAVAILABLE` | a hívás megszakadt (pl. a Sétapont folyamata hívás közben leállt – a játék ettől nem omlik össze), az eredmény nem tudható | „Próbáld újra egy kicsit később.” – a vásárlás függőben marad, a következő `buyLevels()`/`recoverPending()` rendezi; **nem von le kétszer** |
 | `BAD_REQUEST` | programhiba | naplózni |
 
 A `buyLevels()` után a `gate.unlockedUpTo` már az új értéket mutatja; ugyanígy a szintválasztóban a `gate.isOpen(n)`
@@ -125,8 +132,12 @@ buildek csak a valódi kulcsokat fogadják el.
 
 ## 3. A felület (API 1) – ha valaki a kliens nélkül hívná
 
-- Szolgáltató: `content://hu.ulpifex.setapont.points`, csak `ContentResolver.call(uri, method, arg, extras)`;
-  táblák nincsenek (`query` stb. nem ad semmit).
+- Szolgáltató: `content://hu.ulpifex.setapont.points`, csak a `call(method, arg, extras)`; táblák nincsenek
+  (`query` stb. nem ad semmit).
+- **Instabil kapcsolattal hívd:** `contentResolver.acquireUnstableContentProviderClient("hu.ulpifex.setapont.points")`,
+  azon `call(...)`, végül `close()`. A `ContentResolver.call` stabil kapcsolatot tart, és ha a Sétapont folyamata a hívás
+  közben meghal, a rendszer a hívó játékot is leállítja. Instabil kapcsolatnál ilyenkor `DeadObjectException`
+  (`RemoteException`) jön, ami „ismeretlen kimenetel” (a kliensben `UNAVAILABLE`).
 - Minden válasz `Bundle`: `api` (Int, most 1), `result` (String, lásd lent), és metódustól függően további kulcsok.
 
 | Metódus | Bemenet (extras) | Válasz (OK esetén) |
@@ -206,7 +217,9 @@ szabályokat; pontot adni, visszaadni nem tud, csak 1 pontot elkölteni a játé
 - Hogy a hívó elutasítás működik: `adb shell content call --uri content://hu.ulpifex.setapont.points --method status`
   → `result=NOT_ALLOWED`.
 - A Sétapont repójában a `probe` modul egy kis próba-app, amely pontosan ezt a klienst használja; a
-  `ProviderContractTest` (9 teszt) ezen keresztül ellenőrzi a felületet egy másik appból:
+  `ProviderContractTest` (10 teszt) ezen keresztül ellenőrzi a felületet egy másik appból (köztük azt is, hogy ha a
+  Sétapont folyamata hívás közben leáll – `run-as … kill -s STOP`, majd `KILL` –, a hívó app életben marad, a válasz
+  `UNAVAILABLE`, és a vásárlás nem könyvelődött):
   `adb shell am instrument -w hu.ulpifex.setapont.probe.test/androidx.test.runner.AndroidJUnitRunner`.
 
 ## 6. Ellenőrzőlista a játékokhoz

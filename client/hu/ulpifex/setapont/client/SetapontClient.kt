@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import java.security.MessageDigest
@@ -42,7 +41,6 @@ class SetapontClient(context: Context) {
         /** The development machine's Android debug certificate; trusted only when the game is a debug build. */
         const val DEBUG_CERT_SHA256 = "c22d23a3a273b737b51f98cf253488b9ad6edd3a19f9a6a53c30dc7cbfad067e"
 
-        private val URI: Uri = Uri.parse("content://$AUTHORITY")
     }
 
     enum class Result {
@@ -126,12 +124,25 @@ class SetapontClient(context: Context) {
         b?.getInt("levels") ?: 0,
     )
 
+    /**
+     * Calls Sétapont through an UNSTABLE provider connection. ContentResolver.call() would hold a stable one, and if
+     * Sétapont's process died during the call, Android would kill the game too ("depends on provider … in dying
+     * proc"). With the unstable connection the game survives: the call fails with DeadObjectException (a
+     * RemoteException), which is answered as UNAVAILABLE.
+     */
     private fun call(method: String, extras: Bundle): Pair<Result, Bundle?> {
         if (!isAvailable()) return Result.NOT_INSTALLED to null
-        val b = try {
-            app.contentResolver.call(URI, method, null, extras)
+        val provider = try {
+            app.contentResolver.acquireUnstableContentProviderClient(AUTHORITY)
         } catch (_: Exception) {
             null
+        } ?: return Result.UNAVAILABLE to null
+        val b = try {
+            provider.call(method, null, extras)
+        } catch (_: Exception) { // DeadObjectException / RemoteException: Sétapont's process died or hung up
+            null
+        } finally {
+            provider.close() // API 24+ (the games' minSdk); replaces the deprecated release()
         } ?: return Result.UNAVAILABLE to null
         val result = runCatching { Result.valueOf(b.getString("result") ?: "") }.getOrDefault(Result.UNAVAILABLE)
         return result to b
