@@ -26,6 +26,8 @@ APK fájlneve – az első változat óta változatlanok, hogy a frissítés és
   3/7/14/30 nap egymás után, 10/50/100 elért nap, 5000 és 10 000 lépés egy nap alatt, összesen 10 ezertől 1 millió
   lépésig).
 - **Értesítés** a napi cél elérésekor („Ügyes vagy! Elérted a mai célodat. +2 pont jutalom.”), kikapcsolható.
+- **Állandó értesítés a mai lépésekkel:** összecsukva is nagy számmal („1 150 / 3 000 lépés”) és csíkkal; a szám színe
+  a teljesítéssel pirosból narancson át zöldbe vált (világos és sötét értesítési sávon is jól olvasható árnyalatban).
 - **Ajándékpont:** a Beállításokban kézzel adható pont (például ha valaki egy ideig nem tud sétálni).
 - Három betűméret, világos és sötét (fekete-sárga) színek. Magyar és angol felület (a telefon nyelvét követi;
   Android 13-tól az alkalmazás nyelve külön is beállítható).

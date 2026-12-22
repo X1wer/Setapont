@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.os.Build
 import android.os.IBinder
 import android.os.SystemClock
@@ -103,6 +104,12 @@ class StepService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!running) return START_NOT_STICKY
         return START_STICKY
+    }
+
+    /** Before Android 12 the number's colour is chosen for the current light/dark mode: redraw when it changes. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        refreshNotification()
     }
 
     override fun onDestroy() {

@@ -190,8 +190,11 @@
     <string name="channel_steps_desc">A quiet notification while Walk Points counts your steps in the background.</string>
     <string name="channel_goal">Goal reached</string>
     <string name="channel_goal_desc">A notification when you reach your daily goal.</string>
-    <string name="notif_service_title">Walk Points is counting your steps</string>
-    <string name="notif_service_text">Today %1$s steps · %2$s points</string>
+    <string name="notif_title_steps">Today %1$s / %2$s steps</string>
+    <string name="notif_of_goal">/ %1$s steps</string>
+    <string name="notif_points">Your points: %1$s</string>
+    <string name="notif_left">%1$s more steps to your goal.</string>
+    <string name="notif_done">✓ Today\'s goal reached!</string>
     <string name="notif_goal_title">Well done! You reached today\'s goal.</string>
     <string name="notif_goal_text">You have walked your %1$s steps today.</string>
     <plurals name="notif_goal_bonus">

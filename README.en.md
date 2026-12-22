@@ -25,6 +25,9 @@ It was made for a grandmother, so that walking and playing help each other.
 - **Chart:** bar chart of the last 7 or 30 days with the daily goal; total, average, best day; list by day.
 - **Achievements and streak:** how many days in a row the goal was reached, the longest streak, 16 achievements.
 - **Notification** when the daily goal is reached, can be switched off.
+- **Permanent notification with today's steps:** a big number also when collapsed ("1,150 / 3,000 steps") and a bar;
+  the number's colour goes from red through orange to green as the goal gets closer (readable on light and dark
+  notification shades).
 - **Gift points:** points given by hand in the settings (for example when someone cannot walk for a while).
 - Three text sizes, light and dark (black and yellow) colours. Hungarian and English (follows the phone's language;
   from Android 13 the app language can be set separately).

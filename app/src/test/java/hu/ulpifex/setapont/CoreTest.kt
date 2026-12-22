@@ -3,6 +3,7 @@ package hu.ulpifex.setapont
 import hu.ulpifex.setapont.core.AchievementKind
 import hu.ulpifex.setapont.core.CounterReading
 import hu.ulpifex.setapont.core.DayRecord
+import hu.ulpifex.setapont.core.ProgressColors
 import hu.ulpifex.setapont.core.Days
 import hu.ulpifex.setapont.core.StepDetector
 import hu.ulpifex.setapont.core.StepMath
@@ -262,5 +263,44 @@ class StatsTest {
         assertEquals(today - 2, s.best?.day)
         assertEquals(1, s.goalDays)
         assertEquals(1800L, Stats.distanceMetres(3000, 60))
+    }
+}
+
+class ProgressColorsTest {
+    private fun r(c: Int) = c shr 16 and 0xFF
+    private fun g(c: Int) = c shr 8 and 0xFF
+
+    @Test
+    fun alwaysReadableOnBothBackgrounds() {
+        for (i in 0..100) {
+            val f = i / 100f
+            val light = ProgressColors.forFraction(f, night = false)
+            val dark = ProgressColors.forFraction(f, night = true)
+            assertTrue("light $f", ProgressColors.contrast(light, ProgressColors.LIGHT_BACKGROUND) >= ProgressColors.MIN_CONTRAST)
+            assertTrue("dark $f", ProgressColors.contrast(dark, ProgressColors.DARK_BACKGROUND) >= ProgressColors.MIN_CONTRAST)
+        }
+    }
+
+    @Test
+    fun goesFromRedToGreen() {
+        for (night in listOf(false, true)) {
+            val none = ProgressColors.forFraction(0f, night)
+            val half = ProgressColors.forFraction(0.5f, night)
+            val done = ProgressColors.forFraction(1f, night)
+            assertTrue("red at 0 ($night)", r(none) > g(none) + 60)
+            assertTrue("yellowish at 1/2 ($night)", abs(r(half) - g(half)) < 40)
+            assertTrue("green at 1 ($night)", g(done) > r(done) + 60)
+            // Over the goal and invalid input stay in range.
+            assertEquals(done, ProgressColors.forFraction(1.7f, night))
+            assertEquals(none, ProgressColors.forFraction(Float.NaN, night))
+        }
+    }
+
+    @Test
+    fun hsvAndContrastBasics() {
+        assertEquals(0xFFFF0000.toInt(), ProgressColors.hsv(0f, 1f, 1f))
+        assertEquals(0xFF00FF00.toInt(), ProgressColors.hsv(120f, 1f, 1f))
+        assertEquals(0xFFFFFFFF.toInt(), ProgressColors.hsv(77f, 0f, 1f))
+        assertEquals(21.0, ProgressColors.contrast(0xFF000000.toInt(), 0xFFFFFFFF.toInt()), 0.01)
     }
 }

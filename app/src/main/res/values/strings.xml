@@ -190,8 +190,11 @@
     <string name="channel_steps_desc">Csendes értesítés, amíg a Sétappont a háttérben számolja a lépéseket.</string>
     <string name="channel_goal">Elért cél</string>
     <string name="channel_goal_desc">Értesítés, ha elérted a napi célodat.</string>
-    <string name="notif_service_title">A Sétappont számolja a lépéseidet</string>
-    <string name="notif_service_text">Ma %1$s lépés · %2$s pont</string>
+    <string name="notif_title_steps">Ma %1$s / %2$s lépés</string>
+    <string name="notif_of_goal">/ %1$s lépés</string>
+    <string name="notif_points">Pontjaid: %1$s</string>
+    <string name="notif_left">Még %1$s lépés a célig.</string>
+    <string name="notif_done">✓ Elérted a mai célt!</string>
     <string name="notif_goal_title">Ügyes vagy! Elérted a mai célodat.</string>
     <string name="notif_goal_text">Ma már megvan a %1$s lépés.</string>
     <plurals name="notif_goal_bonus">
