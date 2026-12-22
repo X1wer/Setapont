@@ -5,6 +5,13 @@ fejlesztőinek szól: hogyan kérdezzék le és költsék el a Sétapont (`hu.ul
 szintek megnyitására. A Sétapont kódja ehhez kész és tesztelt; a játékokba egy fájlt kell bemásolni, és néhány helyen
 meghívni.
 
+> **Javítás (2026-12-22, a kliens 3. változata) – a `SetapontClient.kt`-t újra be kell másolni.** A
+> `recoverPending()` eddig a `NOT_INSTALLED` és `NOT_ALLOWED` válaszra is elfelejtette a függő vásárlást: ha a
+> Sétapont a következő induláskor épp frissült vagy nem volt elérhető, egy már lekönyvelt vásárlás elveszett (a pont
+> lement, a szintek nem nyíltak). Most csak a `NOT_FOUND` (biztosan nem könyvelődött) felejti el, az
+> `ALREADY_DONE` megnyitja a szinteket, minden más megtartja a következő próbára. Új:
+> `SetapontLevelGate.hasPendingPurchase`. A használat nem változott. (A hibát a NagyAnyaCsavar chatje találta.)
+>
 > **Javítás (2026-12-22, a kliens 2. változata) – a `SetapontClient.kt`-t újra be kell másolni.** Az első változat a
 > `ContentResolver.call`-lal hívott, amely stabil kapcsolatot tart a Sétapont folyamatához: ha az a hívás közben
 > meghalt, az Android a játékot is leállította („depends on provider … in dying proc”). A kliens most instabil
@@ -110,7 +117,7 @@ when {
 | `OK` | 1 pont levonva, `r.firstLevel`–`r.lastLevel` nyitva | „Megnyílt a 41–50. szint. Maradt 3 pontod.” → indulhat |
 | `ALREADY_DONE` | egy korábbi, félbeszakadt vásárlás most rendeződött; a szintek nyitva, **új pont nem fogyott** | mint az OK |
 | `NOT_ENOUGH_POINTS` | közben elfogyott a pont (pl. a másik játékban) | „Nincs elég pontod.” |
-| `NOT_INSTALLED`, `NOT_ALLOWED` | nincs Sétapont, vagy nem a valódi / nem fogad el | „A Sétapont most nem érhető el.” |
+| `NOT_INSTALLED`, `NOT_ALLOWED` | nincs Sétapont, vagy nem a valódi / nem fogad el; **vagy** egy korábbi, függő vásárlás most nem rendezhető (`gate.hasPendingPurchase` igaz) | „A Sétapont most nem érhető el. Próbáld újra egy kicsit később.” |
 | `UNAVAILABLE` | a hívás megszakadt (pl. a Sétapont folyamata hívás közben leállt – a játék ettől nem omlik össze), az eredmény nem tudható | „Próbáld újra egy kicsit később.” – a vásárlás függőben marad, a következő `buyLevels()`/`recoverPending()` rendezi; **nem von le kétszer** |
 | `BAD_REQUEST` | programhiba | naplózni |
 
@@ -190,11 +197,19 @@ A `SetapontLevelGate.buyLevels()` menete:
 1. új `requestId` (UUID), és ezt **a hívás előtt** `commit()`-tal elmenti;
 2. `spendLevels(requestId, első zárolt szint)`;
 3. `OK`/`ALREADY_DONE` → megnyitja a szinteket, törli a függő azonosítót (egy írással);
-   biztos elutasítás (`NOT_ENOUGH_POINTS`, `NOT_INSTALLED`, …) → törli; `UNAVAILABLE` → megtartja.
+   a `spendLevels` közvetlen elutasítása (`NOT_ENOUGH_POINTS`, `NOT_INSTALLED`, `NOT_ALLOWED`, `BAD_REQUEST`) → törli
+   (ilyenkor biztosan nem könyvelődött); `UNAVAILABLE` → megtartja.
 
-Ha a játék a 2. és 3. lépés között leáll, a következő `recoverPending()` a `lookup`-pal megnézi: ha a Sétapont
-lekönyvelte, megnyitja a szinteket (új levonás nélkül); ha nem, elfelejti (nem vásárol a játékos újabb
-jóváhagyása nélkül). Függő vásárlás mellett új vásárlás nem indul.
+Ha a játék a 2. és 3. lépés között leáll, a következő `recoverPending()` a `lookup`-pal megnézi, és **csak határozott
+válaszra** változtat:
+- `ALREADY_DONE` (lekönyvelve) → megnyitja a szinteket, új levonás nélkül;
+- `NOT_FOUND` (biztosan nem könyvelődött) → elfelejti (nem vásárol a játékos újabb jóváhagyása nélkül);
+- minden más (`NOT_INSTALLED`, `NOT_ALLOWED`, `UNAVAILABLE`, `BAD_REQUEST` – pl. a Sétapont épp frissül vagy nem
+  érhető el) → **megtartja**, mert a pont már lemehetett; a következő indításkor vagy vásárláskor újra megnézi.
+
+Függő vásárlás mellett új vásárlás nem indul: a `buyLevels()` ilyenkor előbb a régit rendezi, és ha az most nem
+dönthető el, a régi eredményét adja vissza („Próbáld újra egy kicsit később.”); a `gate.hasPendingPurchase` ezt
+mutatja.
 
 ### 4.4. Ami nincs
 
@@ -217,9 +232,10 @@ szabályokat; pontot adni, visszaadni nem tud, csak 1 pontot elkölteni a játé
 - Hogy a hívó elutasítás működik: `adb shell content call --uri content://hu.ulpifex.setapont.points --method status`
   → `result=NOT_ALLOWED`.
 - A Sétapont repójában a `probe` modul egy kis próba-app, amely pontosan ezt a klienst használja; a
-  `ProviderContractTest` (10 teszt) ezen keresztül ellenőrzi a felületet egy másik appból (köztük azt is, hogy ha a
+  `ProviderContractTest` (11 teszt) ezen keresztül ellenőrzi a felületet egy másik appból (köztük azt is, hogy ha a
   Sétapont folyamata hívás közben leáll – `run-as … kill -s STOP`, majd `KILL` –, a hívó app életben marad, a válasz
-  `UNAVAILABLE`, és a vásárlás nem könyvelődött):
+  `UNAVAILABLE`, és a vásárlás nem könyvelődött; és hogy ha a Sétapont egy ideig nincs meg – `pm disable-user` –, a
+  már lekönyvelt függő vásárlás megmarad, új nem indul, és visszakapcsolás után a szintek új pont nélkül nyílnak):
   `adb shell am instrument -w hu.ulpifex.setapont.probe.test/androidx.test.runner.AndroidJUnitRunner`.
 
 ## 6. Ellenőrzőlista a játékokhoz

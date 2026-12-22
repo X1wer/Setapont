@@ -219,41 +219,55 @@ class SetapontLevelGate(
         return true
     }
 
+    /** True while an earlier purchase is not settled yet (no new purchase starts until it is). */
+    val hasPendingPurchase: Boolean get() = prefs.getString(PENDING_ID, null) != null
+
     /**
      * After the player said yes: spends one point for the levels after [unlockedUpTo]. On OK / ALREADY_DONE the
      * levels are open when this returns. UNAVAILABLE: the outcome is unknown, the purchase stays pending and
-     * [recoverPending] settles it later (no new purchase is started meanwhile).
+     * [recoverPending] settles it later.
+     *
+     * If an earlier purchase is still pending, it is settled first and NO new purchase starts unless it certainly
+     * was not booked: ALREADY_DONE means its levels are open now; NOT_INSTALLED / NOT_ALLOWED / UNAVAILABLE mean
+     * "Sétapont cannot tell now" – show "Try again a little later" ([hasPendingPurchase] stays true).
      */
     @Synchronized
     fun buyLevels(): SetapontClient.Spend {
-        // An earlier purchase is still unsettled: settle it first. If it was booked, its levels are open now and no
-        // new point is spent; only if it certainly was not booked (NOT_FOUND) does a new purchase start.
         val earlier = recoverPending()
         if (earlier != null && earlier.result != SetapontClient.Result.NOT_FOUND) return earlier
         val first = unlockedUpTo + 1
         val id = UUID.randomUUID().toString()
         prefs.edit().putString(PENDING_ID, id).commit() // saved before the call: a crash cannot lose the purchase
         val r = client.spendForLevels(id, first)
-        settle(r)
+        when (r.result) {
+            SetapontClient.Result.OK, SetapontClient.Result.ALREADY_DONE -> open(r)
+            SetapontClient.Result.UNAVAILABLE -> Unit // unknown outcome: keep it pending
+            // A direct answer that nothing was booked (no points, Sétapont missing or refusing, bad request).
+            else -> prefs.edit().remove(PENDING_ID).commit()
+        }
         return r
     }
 
-    /** Call at the start (off the main thread): finishes a purchase interrupted by a crash or a lost connection. */
+    /**
+     * Call at the start (off the main thread): settles a purchase interrupted by a crash or a lost connection.
+     * Only a definite answer changes anything: ALREADY_DONE opens its levels, NOT_FOUND (never booked) forgets it.
+     * Anything else (Sétapont being updated, not reachable, refusing for now) keeps it for the next try, because the
+     * point may already be spent.
+     */
     @Synchronized
     fun recoverPending(): SetapontClient.Spend? {
         val id = prefs.getString(PENDING_ID, null) ?: return null
         val r = client.lookup(id)
-        settle(r)
+        when (r.result) {
+            SetapontClient.Result.OK, SetapontClient.Result.ALREADY_DONE -> open(r)
+            SetapontClient.Result.NOT_FOUND -> prefs.edit().remove(PENDING_ID).commit()
+            else -> Unit // NOT_INSTALLED, NOT_ALLOWED, UNAVAILABLE, BAD_REQUEST: keep it pending
+        }
         return r
     }
 
-    private fun settle(r: SetapontClient.Spend) {
-        when (r.result) {
-            SetapontClient.Result.OK, SetapontClient.Result.ALREADY_DONE ->
-                prefs.edit().putInt(UNLOCKED, maxOf(unlockedUpTo, r.lastLevel)).remove(PENDING_ID).commit()
-            SetapontClient.Result.UNAVAILABLE -> Unit // unknown outcome: keep it pending
-            else -> prefs.edit().remove(PENDING_ID).commit() // certainly not booked
-        }
+    private fun open(r: SetapontClient.Spend) {
+        prefs.edit().putInt(UNLOCKED, maxOf(unlockedUpTo, r.lastLevel)).remove(PENDING_ID).commit()
     }
 
     private fun usedToday(): Int = if (prefs.getInt(FREE_DAY, 0) == today()) prefs.getInt(FREE_USED, 0) else 0

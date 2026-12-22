@@ -189,6 +189,37 @@ class ProviderContractTest {
     }
 
     @Test
+    fun bookedPurchaseIsKeptWhileSetapontIsMissing() {
+        val prefs = context.getSharedPreferences("test_gate3", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val gate = SetapontLevelGate(context, client, prefsName = "test_gate3")
+        gate.adoptOpenLevelsOnce(70)
+        drain()
+        gift(1)
+        // Sétapont booked the purchase, then the game died before opening the levels.
+        val booked = UUID.randomUUID().toString()
+        assertEquals(Result.OK, client.spendForLevels(booked, 71).result)
+        prefs.edit().putString("pendingId", booked).commit()
+        // At the next start Sétapont is not there for a while (for example it is being updated).
+        shell("pm disable-user --user 0 hu.ulpifex.setapont")
+        try {
+            assertEquals(Result.NOT_INSTALLED, gate.recoverPending()!!.result)
+            assertTrue("the booked purchase must not be forgotten", gate.hasPendingPurchase)
+            assertEquals(70, gate.unlockedUpTo)
+            // No new purchase starts while the old one is unsettled.
+            assertEquals(Result.NOT_INSTALLED, gate.buyLevels().result)
+            assertEquals(booked, prefs.getString("pendingId", null))
+        } finally {
+            shell("pm enable --user 0 hu.ulpifex.setapont")
+        }
+        // Sétapont is back: the levels of the booked purchase open, no new point is taken.
+        assertEquals(Result.ALREADY_DONE, gate.recoverPending()!!.result)
+        assertFalse(gate.hasPendingPurchase)
+        assertEquals(80, gate.unlockedUpTo)
+        assertEquals(0, balance())
+    }
+
+    @Test
     fun levelGateFollowsTheRules() {
         context.getSharedPreferences("test_gate", Context.MODE_PRIVATE).edit().clear().commit()
         val gate = SetapontLevelGate(context, client, prefsName = "test_gate")
