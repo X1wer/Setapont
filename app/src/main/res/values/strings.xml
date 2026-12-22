@@ -150,6 +150,9 @@
     <string name="cm">%1$d cm</string>
     <string name="set_step_length_less">Lépéshossz csökkentése</string>
     <string name="set_step_length_more">Lépéshossz növelése</string>
+    <string name="set_vehicle_title">Buszon, autóban</string>
+    <string name="set_vehicle_switch">Ne számolja a jármű rázkódását</string>
+    <string name="set_vehicle_desc">Csak a szabályos, sétáló ritmusú lépéseket számolom, így a busz vagy az autó döccenései nem lesznek lépések. Ha úgy érzed, hogy séta közben kevesebbet számolok, kapcsold ki.</string>
     <string name="set_fallback">Számolás gyorsulásmérővel</string>
     <string name="set_fallback_desc">Ebben a telefonban nincs lépésérzékelő. A gyorsulásmérővel is tudok lépést számolni, de így több akkumulátort fogyaszt, és kevésbé pontos.</string>
     <string name="set_fallback_switch">Számolás gyorsulásmérővel</string>

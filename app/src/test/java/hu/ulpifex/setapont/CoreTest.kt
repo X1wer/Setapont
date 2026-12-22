@@ -5,7 +5,9 @@ import hu.ulpifex.setapont.core.CounterReading
 import hu.ulpifex.setapont.core.DayRecord
 import hu.ulpifex.setapont.core.ProgressColors
 import hu.ulpifex.setapont.core.Days
-import hu.ulpifex.setapont.core.StepDetector
+import hu.ulpifex.setapont.core.AccelerometerSteps
+import hu.ulpifex.setapont.core.CounterFilterBook
+import hu.ulpifex.setapont.core.WalkFilter
 import hu.ulpifex.setapont.core.StepMath
 import hu.ulpifex.setapont.core.Stats
 import hu.ulpifex.setapont.data.Settings
@@ -133,7 +135,7 @@ class StepMathTest {
 class StepDetectorTest {
     /** Feeds [seconds] of a walking-like signal at [hz] samples a second; returns the counted steps. */
     private fun walk(
-        detector: StepDetector,
+        steps: AccelerometerSteps,
         seconds: Double,
         stepsPerSecond: Double,
         amplitude: Double,
@@ -153,38 +155,66 @@ class StepDetectorTest {
             val z = 9.81 + wave + r.nextGaussian() * noise
             val x = r.nextGaussian() * noise
             val y = r.nextGaussian() * noise
-            counted += detector.add(startNanos + (t * 1e9).toLong(), x.toFloat(), y.toFloat(), z.toFloat())
+            counted += steps.add(startNanos + (t * 1e9).toLong(), x.toFloat(), y.toFloat(), z.toFloat())
         }
         return counted
     }
 
+    /** A bus: the phone is still, with bumps at random times and engine buzz; returns the counted steps. */
+    private fun bus(steps: AccelerometerSteps, seconds: Double, seed: Long, startNanos: Long = 0): Pair<Int, Int> {
+        val r = Random(seed)
+        val hz = 25.0
+        var counted = 0
+        var bumps = 0
+        var nextBump = 0.5
+        var bumpLeft = 0
+        var bumpSize = 0.0
+        for (i in 0 until (seconds * hz).toInt()) {
+            val t = i / hz
+            if (t >= nextBump) {
+                bumps++
+                bumpLeft = 4
+                bumpSize = 2.0 + r.nextDouble() * 3.0
+                // Random gaps between bumps (0.3–2 s), like an uneven road.
+                nextBump = t + 0.3 + r.nextDouble() * 1.7
+            }
+            val bump = if (bumpLeft > 0) bumpSize * sin(PI * (4 - bumpLeft) / 4.0).also { bumpLeft-- } else 0.0
+            val sway = 0.4 * sin(2 * PI * 0.15 * t) // braking and accelerating, slowly
+            val buzz = 0.3 * r.nextGaussian()
+            val z = 9.81 + bump + buzz
+            val x = sway + 0.2 * r.nextGaussian()
+            counted += steps.add(startNanos + (t * 1e9).toLong(), x.toFloat(), (0.2 * r.nextGaussian()).toFloat(), z.toFloat())
+        }
+        return counted to bumps
+    }
+
     @Test
     fun normalWalk() {
-        val steps = walk(StepDetector(), 60.0, 1.8, 2.5, 0.25)
+        val steps = walk(AccelerometerSteps(), 60.0, 1.8, 2.5, 0.25)
         assertTrue("counted $steps of 108", abs(steps - 108) <= 6)
     }
 
     @Test
     fun slowGentleWalk() {
         // An elderly person's slow walk: one step a second, weak movement.
-        val steps = walk(StepDetector(), 60.0, 1.0, 1.1, 0.15)
+        val steps = walk(AccelerometerSteps(), 60.0, 1.0, 1.1, 0.15)
         assertTrue("counted $steps of 60", abs(steps - 60) <= 5)
     }
 
     @Test
     fun fastWalkAt50Hz() {
-        val steps = walk(StepDetector(), 30.0, 2.4, 3.0, 0.3, hz = 50.0)
+        val steps = walk(AccelerometerSteps(), 30.0, 2.4, 3.0, 0.3, hz = 50.0)
         assertTrue("counted $steps of 72", abs(steps - 72) <= 5)
     }
 
     @Test
     fun restingPhoneGivesNoSteps() {
-        assertEquals(0, walk(StepDetector(), 120.0, 1.5, 0.0, 0.2))
+        assertEquals(0, walk(AccelerometerSteps(), 120.0, 1.5, 0.0, 0.2))
     }
 
     @Test
     fun aFewBumpsGiveNoSteps() {
-        val d = StepDetector()
+        val d = AccelerometerSteps()
         var counted = 0
         // Five separate bumps (phone picked up, put down) with long pauses between them.
         for (bump in 0 until 5) {
@@ -194,25 +224,147 @@ class StepDetectorTest {
                 counted += d.add((t * 1e9).toLong(), 0f, 0f, z.toFloat())
             }
         }
-        assertEquals(0, counted)
+        assertEquals(0, counted + d.close(100_000_000_000))
     }
 
     @Test
     fun shortBurstsUnderTheConfirmationGiveNothing() {
-        val d = StepDetector()
+        val d = AccelerometerSteps()
         // Five steps, a pause, five steps: never eight in a row.
         var counted = walk(d, 2.8, 1.8, 2.5, 0.1, seed = 3)
         counted += walk(d, 4.0, 1.8, 0.0, 0.1, seed = 4, startNanos = 2_800_000_000)
         counted += walk(d, 2.8, 1.8, 2.5, 0.1, seed = 5, startNanos = 6_800_000_000)
-        assertEquals(0, counted)
+        assertEquals(0, counted + d.close(20_000_000_000))
     }
 
     @Test
     fun gentleWalkAfterStrongMovementStillCounts() {
-        val d = StepDetector()
+        val d = AccelerometerSteps()
         walk(d, 20.0, 2.0, 6.0, 0.2)
         val gentle = walk(d, 60.0, 1.0, 1.1, 0.15, startNanos = 25_000_000_000)
         assertTrue("counted $gentle of 60", abs(gentle - 60) <= 6)
+    }
+
+    @Test
+    fun busRideGivesAlmostNoSteps() {
+        for (seed in 1L..5L) {
+            val d = AccelerometerSteps()
+            val (counted, bumps) = bus(d, 600.0, seed)
+            val total = counted + d.close(700_000_000_000)
+            assertTrue("seed $seed: counted $total of $bumps bumps", total <= bumps * 0.2)
+        }
+    }
+
+    @Test
+    fun withoutTheVehicleFilterTheBusCountsMore() {
+        val d = AccelerometerSteps(vehicleFilter = false)
+        val (counted, bumps) = bus(d, 600.0, 1)
+        val filtered = AccelerometerSteps().let { f -> bus(f, 600.0, 1).first }
+        assertTrue("unfiltered $counted, filtered $filtered of $bumps", counted > filtered * 3)
+    }
+}
+
+class WalkFilterTest {
+    /** Steps at [interval] seconds with ±[jitter] relative uniform jitter; returns accepted steps. */
+    private fun steps(f: WalkFilter, n: Int, interval: Double, jitter: Double, seed: Long, start: Long = 0): Pair<Int, Long> {
+        val r = Random(seed)
+        var t = start
+        var accepted = 0
+        repeat(n) {
+            t += ((interval * (1 + jitter * (2 * r.nextDouble() - 1))) * 1e9).toLong()
+            accepted += f.onStep(t).filter { it.accepted }.sumOf { it.count }
+        }
+        return accepted to t
+    }
+
+    /** Steps at random times (like the bumps of a bus); returns accepted steps. */
+    private fun bumps(f: WalkFilter, n: Int, seed: Long, start: Long = 0): Pair<Int, Long> {
+        val r = Random(seed)
+        var t = start
+        var accepted = 0
+        repeat(n) {
+            // Exponential gaps around 0.8 s, kept under the bout gap, never shorter than a step can be.
+            val gap = (-0.8 * kotlin.math.ln(1 - r.nextDouble())).coerceIn(0.3, 2.4)
+            t += (gap * 1e9).toLong()
+            accepted += f.onStep(t).filter { it.accepted }.sumOf { it.count }
+        }
+        return accepted to t
+    }
+
+    private fun closeAccepted(f: WalkFilter, t: Long) = f.close(t + 10_000_000_000).filter { it.accepted }.sumOf { it.count }
+
+    @Test
+    fun regularWalkingIsAllCounted() {
+        val f = WalkFilter(acceptShortBouts = true)
+        val (a, t) = steps(f, 100, 0.55, 0.05, 1)
+        assertEquals(100, a + closeAccepted(f, t))
+    }
+
+    @Test
+    fun slowUnevenElderlyWalkingIsCounted() {
+        for (seed in 1L..10L) {
+            val f = WalkFilter(acceptShortBouts = true)
+            val (a, t) = steps(f, 200, 1.1, 0.2, seed)
+            val total = a + closeAccepted(f, t)
+            assertTrue("seed $seed: $total of 200", total >= 190)
+        }
+    }
+
+    @Test
+    fun randomBumpsAreMostlyRejected() {
+        for (seed in 1L..10L) {
+            val f = WalkFilter(acceptShortBouts = true)
+            val (a, t) = bumps(f, 300, seed)
+            val total = a + closeAccepted(f, t)
+            assertTrue("seed $seed: accepted $total of 300 bumps", total <= 45)
+        }
+    }
+
+    @Test
+    fun walkBusWalk() {
+        val f = WalkFilter(acceptShortBouts = true)
+        val (a1, t1) = steps(f, 40, 0.6, 0.08, 1)
+        val (b, t2) = bumps(f, 150, 2, start = t1)
+        val (a2, t3) = steps(f, 40, 0.6, 0.08, 3, start = t2 + 4_000_000_000)
+        val total = a1 + b + a2 + closeAccepted(f, t3)
+        assertTrue("accepted $total, walking 80", total in 75..100)
+    }
+
+    @Test
+    fun shortBouts() {
+        // A few steps around the house: real steps with the hardware counter, random movements with the accelerometer.
+        val hw = WalkFilter(acceptShortBouts = true)
+        val (a, t) = steps(hw, 5, 0.6, 0.05, 1)
+        assertEquals(5, a + closeAccepted(hw, t))
+        val acc = WalkFilter(acceptShortBouts = false)
+        val (b, u) = steps(acc, 5, 0.6, 0.05, 1)
+        assertEquals(0, b + closeAccepted(acc, u))
+    }
+
+    @Test
+    fun stepsHandedOverInABurstAreCounted() {
+        // Some sensor hubs hand over the first steps of a walk at once, with (almost) the same time stamp.
+        val f = WalkFilter(acceptShortBouts = true)
+        var accepted = 0
+        for (i in 0 until 10) accepted += f.onStep(5_000_000_000L + i * 1_000_000L).filter { it.accepted }.sumOf { it.count }
+        assertEquals(10, accepted + closeAccepted(f, 5_100_000_000L))
+    }
+
+    @Test
+    fun tooFastOrTooSlowIsNotWalking() {
+        val fast = WalkFilter(acceptShortBouts = false)
+        val (a, t) = steps(fast, 50, 0.2, 0.02, 1) // 5 "steps" a second: engine or tapping
+        assertEquals(0, a + closeAccepted(fast, t))
+        val slow = WalkFilter(acceptShortBouts = false)
+        val (b, u) = steps(slow, 30, 2.2, 0.02, 1) // every step a new bout
+        assertEquals(0, b + closeAccepted(slow, u))
+    }
+
+    @Test
+    fun withoutRegularityOnlyThePaceCounts() {
+        val f = WalkFilter(acceptShortBouts = true, checkRegularity = false)
+        val (a, t) = bumps(f, 300, 1)
+        assertTrue("accepted ${a + closeAccepted(f, t)}", a + closeAccepted(f, t) >= 250)
     }
 }
 
@@ -302,5 +454,95 @@ class ProgressColorsTest {
         assertEquals(0xFF00FF00.toInt(), ProgressColors.hsv(120f, 1f, 1f))
         assertEquals(0xFFFFFFFF.toInt(), ProgressColors.hsv(77f, 0f, 1f))
         assertEquals(21.0, ProgressColors.contrast(0xFF000000.toInt(), 0xFFFFFFFF.toInt()), 0.01)
+    }
+}
+
+/**
+ * The hardware path end to end, without Android: the sensor hub counts every step (also the bus bumps), the step
+ * detector reports their times, both are handed over in batches in either order, and the counter readings are booked
+ * with [CounterFilterBook]'s deductions, the way StepCounterSource does it.
+ */
+class HardwareFilterSimulationTest {
+    private class Sim(val detectorFirst: Boolean) {
+        val filter = WalkFilter(acceptShortBouts = true)
+        val book = CounterFilterBook()
+        var counter = 0L
+        var lastBookedCounter = -1L
+        var booked = 0L
+
+        fun bookReading() {
+            val deduct = book.deduction(filter.undecided)
+            val first = lastBookedCounter < 0
+            val delta = if (first) 0 else counter - lastBookedCounter
+            val deducted = deduct.toLong().coerceIn(0, delta)
+            booked += delta - deducted
+            lastBookedCounter = counter
+            book.afterBooking(deducted.toInt(), first, filter.undecided)
+            booked += book.takeAcceptedLater()
+        }
+
+        fun batch(times: List<Long>, now: Long) {
+            counter += times.size
+            if (detectorFirst) {
+                for (t in times) book.onOutcomes(filter.onStep(t), 0)
+                book.onOutcomes(filter.close(now), 0)
+                bookReading()
+            } else {
+                bookReading()
+                for (t in times) book.onOutcomes(filter.onStep(t), 0)
+                book.onOutcomes(filter.close(now), 0)
+            }
+        }
+
+        fun finish(now: Long) {
+            book.onOutcomes(filter.close(now), 0)
+            bookReading()
+        }
+    }
+
+    private fun day(seed: Long): Pair<List<Long>, Int> {
+        val r = Random(seed)
+        val times = ArrayList<Long>()
+        var t = 1_000_000_000L
+        var walking = 0
+        fun walk(n: Int) {
+            repeat(n) {
+                t += ((0.6 * (1 + 0.15 * (2 * r.nextDouble() - 1))) * 1e9).toLong(); times += t
+            }
+            walking += n
+            t += 5_000_000_000L
+        }
+        fun bus(n: Int) {
+            repeat(n) { t += ((-0.8 * kotlin.math.ln(1 - r.nextDouble())).coerceIn(0.3, 2.4) * 1e9).toLong(); times += t }
+            t += 5_000_000_000L
+        }
+        walk(120); bus(200); walk(3); walk(150); bus(120); walk(60)
+        return times to walking
+    }
+
+    @Test
+    fun busStepsAreTakenOutInEitherOrder() {
+        for (detectorFirst in listOf(true, false)) {
+            for (seed in 1L..5L) {
+                val (times, walking) = day(seed)
+                val sim = Sim(detectorFirst)
+                sim.bookReading() // the starting point
+                // Batches of uneven size, handed over 1 s after their last step.
+                var i = 0
+                val r = Random(seed * 31)
+                while (i < times.size) {
+                    val n = minOf(times.size - i, 5 + r.nextInt(60))
+                    val part = times.subList(i, i + n)
+                    sim.batch(part, part.last() + 1_000_000_000L)
+                    i += n
+                }
+                sim.finish(times.last() + 10_000_000_000L)
+                val msg = "detectorFirst=$detectorFirst seed $seed: booked ${sim.booked}, walking $walking of ${times.size}"
+                println(msg)
+                assertTrue(msg, sim.booked >= walking - 5)
+                assertTrue(msg, sim.booked <= walking + 30)
+                assertEquals(msg, times.size.toLong(), sim.counter)
+            }
+        }
     }
 }

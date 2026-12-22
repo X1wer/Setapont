@@ -17,6 +17,8 @@ data class Settings(
     val stepLengthCm: Int = 60,
     /** Count steps with the accelerometer when the phone has no step counter (uses more battery). */
     val accelerometerFallback: Boolean = true,
+    /** Count only steps with a regular walking rhythm, so that a bus or a car does not add steps. */
+    val vehicleFilter: Boolean = true,
     /** The first-start explanation was shown. */
     val onboarded: Boolean = false,
 ) {
@@ -41,6 +43,7 @@ data class Settings(
                 darkTheme = bool("darkTheme", d.darkTheme),
                 stepLengthCm = int("stepLengthCm", d.stepLengthCm, STEP_LENGTH_RANGE),
                 accelerometerFallback = bool("accelerometerFallback", d.accelerometerFallback),
+                vehicleFilter = bool("vehicleFilter", d.vehicleFilter),
                 onboarded = bool("onboarded", d.onboarded),
             )
         }
@@ -56,6 +59,7 @@ data class Settings(
         "darkTheme" to darkTheme.toString(),
         "stepLengthCm" to stepLengthCm.toString(),
         "accelerometerFallback" to accelerometerFallback.toString(),
+        "vehicleFilter" to vehicleFilter.toString(),
         "onboarded" to onboarded.toString(),
     )
 }

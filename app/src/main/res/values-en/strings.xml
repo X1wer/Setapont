@@ -150,6 +150,9 @@
     <string name="cm">%1$d cm</string>
     <string name="set_step_length_less">Shorter step length</string>
     <string name="set_step_length_more">Longer step length</string>
+    <string name="set_vehicle_title">In a bus or a car</string>
+    <string name="set_vehicle_switch">Ignore vehicle shaking</string>
+    <string name="set_vehicle_desc">I only count steps with a regular walking rhythm, so the bumps of a bus or a car do not become steps. If you feel I count too few steps when walking, switch this off.</string>
     <string name="set_fallback">Counting with the accelerometer</string>
     <string name="set_fallback_desc">This phone has no step sensor. I can count steps with the accelerometer too, but it uses more battery and is less accurate.</string>
     <string name="set_fallback_switch">Count with the accelerometer</string>

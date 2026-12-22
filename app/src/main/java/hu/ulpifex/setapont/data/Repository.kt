@@ -40,8 +40,17 @@ class Repository(context: Context, dbName: String = DB_NAME) {
         val levels: Int?,
     )
 
-    /** What a step update did; [goalReachedDay] is set when this update reached that day's goal. */
-    data class StepResult(val steps: Long, val points: Int, val goalReachedDay: Long?)
+    /**
+     * What a step update did; [goalReachedDay] is set when this update reached that day's goal. For a counter
+     * reading: [deducted] steps were held back (vehicle filter), [firstReading] if it only set the starting point.
+     */
+    data class StepResult(
+        val steps: Long,
+        val points: Int,
+        val goalReachedDay: Long?,
+        val deducted: Long = 0,
+        val firstReading: Boolean = false,
+    )
 
     enum class SpendStatus { OK, ALREADY_DONE, NOT_ENOUGH_POINTS, NOT_FOUND }
 
@@ -78,10 +87,11 @@ class Repository(context: Context, dbName: String = DB_NAME) {
     fun counterReading(): CounterReading? = synchronized(lock) { readCounter(helper.readableDatabase) }
 
     /**
-     * Books a new hardware step-counter value: the steps since the previous reading go to the day of [eventWallMs].
-     * The first reading ever only sets the starting point.
+     * Books a new hardware step-counter value: the steps since the previous reading, less at most [deduct] steps
+     * held back by the vehicle filter, go to the day of [eventWallMs]. The first reading ever only sets the starting
+     * point.
      */
-    fun applyCounter(value: Long, bootCount: Int, elapsedMs: Long, eventWallMs: Long, nowMs: Long): StepResult =
+    fun applyCounter(value: Long, bootCount: Int, elapsedMs: Long, eventWallMs: Long, nowMs: Long, deduct: Long = 0): StepResult =
         write { db ->
             val previous = readCounter(db)
             val steps = StepMath.stepsSince(previous, value, bootCount, elapsedMs)
@@ -89,7 +99,10 @@ class Repository(context: Context, dbName: String = DB_NAME) {
             putKv(db, "counter.boot", bootCount.toString())
             putKv(db, "counter.elapsed", elapsedMs.toString())
             putKv(db, "counter.wall", eventWallMs.toString())
-            if (steps > 0) addStepsTx(db, Days.epochDay(eventWallMs), steps, nowMs) else StepResult(0, 0, null)
+            val deducted = deduct.coerceIn(0, steps)
+            val booked = steps - deducted
+            val result = if (booked > 0) addStepsTx(db, Days.epochDay(eventWallMs), booked, nowMs) else StepResult(0, 0, null)
+            result.copy(deducted = deducted, firstReading = previous == null)
         }
 
     /** Adds steps counted another way (accelerometer, or the debug simulation) to the day of [wallMs]. */

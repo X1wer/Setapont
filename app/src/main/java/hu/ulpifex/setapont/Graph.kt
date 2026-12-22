@@ -24,8 +24,8 @@ class Graph private constructor(val context: Context) {
     val repository = Repository(context)
     val notifications = Notifications(context)
     val recorder = StepRecorder(repository, notifications)
-    val stepCounter = StepCounterSource(context, recorder, sensorThread.looper)
-    val accelerometer = AccelerometerSource(context, recorder, sensorThread.looper)
+    val stepCounter = StepCounterSource(context, recorder, sensorThread.looper) { repository.settings().vehicleFilter }
+    val accelerometer = AccelerometerSource(context, recorder, sensorThread.looper) { repository.settings().vehicleFilter }
 
     /** True in debug builds only (the release APK is never debuggable). */
     val debuggable = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0

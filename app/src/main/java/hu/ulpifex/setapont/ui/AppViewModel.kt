@@ -91,7 +91,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(Dispatchers.IO) {
             val result = graph.repository.updateSettings(System.currentTimeMillis(), change)
             graph.recorder.afterGoalChange(result)
-            // Switching the accelerometer counting on or off restarts the service with the new choice.
+            // Switching the accelerometer counting (or its vehicle filter) restarts the service with the new choice.
             val s = graph.repository.settings()
             if (!graph.stepCounter.available) {
                 StepService.stop(getApplication())

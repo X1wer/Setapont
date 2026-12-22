@@ -46,6 +46,10 @@ APK fájlneve – az első változat óta változatlanok, hogy a frissítés és
   eltelt idő, illetve a számláló csökkenése), és kikapcsolás előtt még egyszer kiolvassa a számlálót.
 - **Napváltás:** az érzékelő minden lépéscsomagot időbélyeggel ad át, így a késve érkező, éjfél előtti lépések is az
   előző napra kerülnek.
+- **Buszon, autóban:** a jármű döccenéseit a telefon lépésnek veheti. A Sétappont ezért csak a szabályos, sétáló
+  ritmusú lépéseket számolja: a lépésérzékelő minden lépés idejét is megadja, és ha 8 egymást követő lépés közti idők
+  nem hasonlóak (a busz döccenései véletlenszerűek), azokat nem számolja. A szimulációkban a lassú, egyenetlen járás
+  is teljesen átment, a véletlenszerű döccenések nagy része kiesett. Kikapcsolható a Beállításokban („Buszon, autóban”).
 - **Ha nincs lépésérzékelő:** a **gyorsulásmérővel** számol (25 mérés/másodperc, saját lépésfelismerővel: egy lépés
   egy csúcs a gyorsulásban, és csak 8 egymást követő, szabályos lépéstől kezdve számít, így a telefon felvétele nem
   lépés). Ez több akkumulátort fogyaszt; ha a telefonban van „jelentős mozgás” érzékelő, 3 perc nyugalom után a

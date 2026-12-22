@@ -17,8 +17,8 @@ android {
         // Android 7.0, like the two games: grandparents' phones are often older ones.
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

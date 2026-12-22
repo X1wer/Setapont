@@ -588,6 +588,10 @@ private fun SettingsScreen(state: UiState, vm: AppViewModel, onBack: () -> Unit)
             onPlus = { vm.updateSettings { it.copy(stepLengthCm = (it.stepLengthCm + 5).coerceIn(Settings.STEP_LENGTH_RANGE)) } },
         )
     }
+    Section(stringResource(R.string.set_vehicle_title)) {
+        Text(stringResource(R.string.set_vehicle_desc), style = MaterialTheme.typography.bodyMedium)
+        SwitchRow(stringResource(R.string.set_vehicle_switch), s.vehicleFilter) { v -> vm.updateSettings { it.copy(vehicleFilter = v) } }
+    }
     if (!state.hasStepCounter) {
         Section(stringResource(R.string.set_fallback)) {
             Text(stringResource(R.string.set_fallback_desc), style = MaterialTheme.typography.bodyMedium)

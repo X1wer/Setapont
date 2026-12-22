@@ -10,7 +10,8 @@ import android.hardware.TriggerEventListener
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
-import hu.ulpifex.setapont.core.StepDetector
+import android.os.SystemClock
+import hu.ulpifex.setapont.core.AccelerometerSteps
 
 /**
  * Step counting with the accelerometer, only on phones without a hardware step counter (the user asked for it:
@@ -21,7 +22,13 @@ import hu.ulpifex.setapont.core.StepDetector
  * reading stops after 3 minutes without steps and starts again when that sensor reports movement; without it,
  * reading goes on all the time. Runs only inside the foreground service.
  */
-class AccelerometerSource(context: Context, private val recorder: StepRecorder, looper: Looper) {
+class AccelerometerSource(
+    context: Context,
+    private val recorder: StepRecorder,
+    looper: Looper,
+    /** The "do not count in a bus or a car" setting, read when counting starts. */
+    private val vehicleFilter: () -> Boolean,
+) {
     companion object {
         private const val SAMPLING_US = 40_000 // 25 Hz
         private const val IDLE_CHECK_MS = 60_000L
@@ -38,7 +45,7 @@ class AccelerometerSource(context: Context, private val recorder: StepRecorder, 
         .apply { setReferenceCounted(false) }
 
     private val handler = Handler(looper)
-    private val detector = StepDetector()
+    private val steps = AccelerometerSteps()
     private var running = false
     private var active = false
     private var unbooked = 0
@@ -49,7 +56,7 @@ class AccelerometerSource(context: Context, private val recorder: StepRecorder, 
 
     private val listener = object : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {
-            val n = detector.add(event.timestamp, event.values[0], event.values[1], event.values[2])
+            val n = steps.add(event.timestamp, event.values[0], event.values[1], event.values[2])
             if (n <= 0) return
             val now = System.currentTimeMillis()
             unbooked += n
@@ -68,6 +75,12 @@ class AccelerometerSource(context: Context, private val recorder: StepRecorder, 
 
     private val idleCheck = object : Runnable {
         override fun run() {
+            // A walk that ended: its last steps are decided now.
+            val late = steps.close(SystemClock.elapsedRealtimeNanos())
+            if (late > 0) {
+                unbooked += late
+                lastStepMs = System.currentTimeMillis()
+            }
             book()
             if (!running || !active) return
             if (motion != null && System.currentTimeMillis() - lastStepMs > IDLE_AFTER_MS) {
@@ -96,7 +109,8 @@ class AccelerometerSource(context: Context, private val recorder: StepRecorder, 
     private fun activate() {
         val sensor = accelerometer ?: return
         active = true
-        detector.reset()
+        steps.reset()
+        steps.vehicleFilter = vehicleFilter()
         lastStepMs = System.currentTimeMillis()
         wakeLock.acquire(WAKE_LOCK_MS)
         sensorManager.registerListener(listener, sensor, SAMPLING_US, handler)

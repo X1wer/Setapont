@@ -46,6 +46,10 @@ It was made for a grandmother, so that walking and playing help each other.
   uptime, or the counter going back), and it reads the counter once more before shutdown.
 - **Midnight:** the sensor hands over every batch with time stamps, so late-arriving steps from before midnight go
   to the previous day.
+- **In a bus or a car:** the phone can take the bumps of a vehicle for steps. Walk Points therefore counts only steps
+  with a regular walking rhythm: the step detector also gives the time of every step, and when the times between 8
+  steps in a row are not alike (the bumps of a bus come at random), they are not counted. In simulations slow, uneven
+  walking passed completely and most random bumps were dropped. It can be switched off in the settings.
 - **Without a step sensor:** it counts with the **accelerometer** (25 samples a second, with its own step detector: a
   step is a peak in the acceleration, and counting starts only after 8 regular steps in a row, so picking up the phone
   is not a step). This uses more battery; if the phone has a "significant motion" sensor, measuring pauses after

@@ -14,14 +14,19 @@ import hu.ulpifex.setapont.data.Repository
 class StepRecorder(private val repository: Repository, private val notifications: Notifications) {
     private var bootCount: Int? = null
 
-    /** A new value of the hardware step counter; [eventNanos] is the sensor event's time stamp. */
+    /**
+     * A new value of the hardware step counter; [eventNanos] is the sensor event's time stamp; at most [deduct]
+     * steps are held back (vehicle filter). Returns what was booked.
+     */
     @Synchronized
-    fun onCounter(value: Long, eventNanos: Long, bootCountProvider: () -> Int) {
+    fun onCounter(value: Long, eventNanos: Long, deduct: Long, bootCountProvider: () -> Int): Repository.StepResult {
         val now = System.currentTimeMillis()
         val previous = repository.counterReading()
         val wall = StepMath.eventWallMs(eventNanos, now, SystemClock.elapsedRealtimeNanos(), previous?.wallMs)
         val boot = bootCount ?: bootCountProvider().also { bootCount = it }
-        after(repository.applyCounter(value, boot, SystemClock.elapsedRealtime(), wall, now), now)
+        val result = repository.applyCounter(value, boot, SystemClock.elapsedRealtime(), wall, now, deduct)
+        after(result, now)
+        return result
     }
 
     /** Steps counted by the accelerometer (phones without a step counter). */
