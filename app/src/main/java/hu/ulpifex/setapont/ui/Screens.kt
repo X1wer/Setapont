@@ -189,8 +189,11 @@ private fun Home(state: UiState, onOpen: (Screen) -> Unit, onPermissionsAnswered
 
     Section(stringResource(R.string.streak)) {
         Text(
-            if (state.streak > 0) pluralStringResource(R.plurals.streak_days, state.streak, state.streak)
-            else stringResource(R.string.streak_none),
+            when {
+                state.streak > 1 -> pluralStringResource(R.plurals.streak_days, state.streak, state.streak)
+                state.streak == 1 -> stringResource(R.string.streak_one)
+                else -> stringResource(R.string.streak_none)
+            },
             style = MaterialTheme.typography.titleMedium,
         )
     }

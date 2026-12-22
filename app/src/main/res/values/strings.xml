@@ -40,6 +40,7 @@
         <item quantity="one">%d napja éred el a célodat.</item>
         <item quantity="other">%d napja egymás után éred el a célodat.</item>
     </plurals>
+    <string name="streak_one">Az első nap megvan! Ha holnap is eléred a célt, nő a sorozat.</string>
     <string name="streak_none">Érd el ma a célodat, és kezdődik egy új sorozat!</string>
     <string name="chart">Grafikon</string>
     <string name="achievements">Elért célok</string>

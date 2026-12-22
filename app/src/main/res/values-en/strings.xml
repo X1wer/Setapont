@@ -40,6 +40,7 @@
         <item quantity="one">You reached your goal %d day in a row.</item>
         <item quantity="other">You reached your goal %d days in a row.</item>
     </plurals>
+    <string name="streak_one">Day one done! Reach the goal tomorrow too and your streak grows.</string>
     <string name="streak_none">Reach your goal today to start a new streak!</string>
     <string name="chart">Chart</string>
     <string name="achievements">Achievements</string>

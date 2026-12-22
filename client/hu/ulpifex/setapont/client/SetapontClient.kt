@@ -155,7 +155,7 @@ class SetapontClient(context: Context) {
 
 /**
  * The game's side of the rules, ready to use (optional, but both games should behave the same):
- * - the levels the player can already play stay open ([adoptOpenLevels]);
+ * - the levels the player can already play stay open ([adoptOpenLevelsOnce]);
  * - every day [freePerDay] (2) new levels open for free, also WITHOUT Sétapont ([openFreeLevel]);
  * - beyond that, 1 point opens the next 10 levels ([buyLevels], only after the player said yes);
  * - an interrupted purchase is finished or forgotten at the next start ([recoverPending]), never booked twice.
@@ -176,6 +176,7 @@ class SetapontLevelGate(
         const val FREE_DAY = "freeDay"
         const val FREE_USED = "freeUsed"
         const val PENDING_ID = "pendingId"
+        const val ADOPTED = "adopted"
     }
 
     private val prefs = context.applicationContext.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
@@ -185,9 +186,14 @@ class SetapontLevelGate(
 
     fun isOpen(level: Int) = level <= unlockedUpTo
 
-    /** Call at every start with the highest level the player may already play: those stay open for good. */
-    fun adoptOpenLevels(highestOpen: Int) {
-        if (highestOpen > unlockedUpTo) prefs.edit().putInt(UNLOCKED, highestOpen).commit()
+    /**
+     * Takes over the levels the player could already play BEFORE the points rules came: call it at every start
+     * with that level (for example the saved current level); it works only the very first time, later calls change
+     * nothing. (Were it applied every time, finishing a level would open the next one for free.)
+     */
+    fun adoptOpenLevelsOnce(highestOpen: Int) {
+        if (prefs.getBoolean(ADOPTED, false)) return
+        prefs.edit().putInt(UNLOCKED, maxOf(unlockedUpTo, highestOpen)).putBoolean(ADOPTED, true).commit()
     }
 
     /** Free new levels left today (local calendar day). */

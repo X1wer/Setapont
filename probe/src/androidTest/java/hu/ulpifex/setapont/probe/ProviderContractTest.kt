@@ -169,8 +169,9 @@ class ProviderContractTest {
         context.getSharedPreferences("test_gate", Context.MODE_PRIVATE).edit().clear().commit()
         val gate = SetapontLevelGate(context, client, prefsName = "test_gate")
         assertEquals(1, gate.unlockedUpTo)
-        gate.adoptOpenLevels(40) // the levels already reached stay open
-        gate.adoptOpenLevels(12) // never goes back
+        gate.adoptOpenLevelsOnce(40) // the levels already reached stay open
+        gate.adoptOpenLevelsOnce(12) // only the first call counts...
+        gate.adoptOpenLevelsOnce(45) // ...so a later call cannot open levels for free
         assertEquals(40, gate.unlockedUpTo)
         assertTrue(gate.isOpen(40))
         assertFalse(gate.isOpen(41))
@@ -199,7 +200,7 @@ class ProviderContractTest {
         val prefs = context.getSharedPreferences("test_gate2", Context.MODE_PRIVATE)
         prefs.edit().clear().commit()
         val gate = SetapontLevelGate(context, client, prefsName = "test_gate2")
-        gate.adoptOpenLevels(52)
+        gate.adoptOpenLevelsOnce(52)
         drain()
         gift(1)
         // The game saved the id and Sétapont booked it, then the game died before opening the levels.
