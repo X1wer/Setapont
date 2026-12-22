@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Debug builds only: the test client app may call the points provider (see TrustedCallers.DEBUG_ONLY). -->
+    <queries>
+        <package android:name="hu.ulpifex.setapont.probe" />
+    </queries>
+
+    <application>
+        <!-- Debug builds only: simulated steps from adb (exported so that the shell may send to it). -->
+        <receiver
+            android:name=".debug.DebugStepsReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="hu.ulpifex.setapont.debug.ADD_STEPS" />
+                <action android:name="hu.ulpifex.setapont.debug.GIFT" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

@@ -1,0 +1,248 @@
+package hu.ulpifex.setapont.client
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import java.security.MessageDigest
+import java.util.Calendar
+import java.util.UUID
+
+// Sétapont client for the games (Mahjong Nagyi, NagyAnyaCsavar). Interface version 1.
+//
+// Copy this file UNCHANGED into the game as app/src/main/java/hu/ulpifex/setapont/client/SetapontClient.kt
+// (it uses only the Android SDK). The game's AndroidManifest.xml also needs, for Android 11+:
+//
+//     <queries>
+//         <package android:name="hu.ulpifex.setapont" />
+//     </queries>
+//
+// All methods except isOpen/freeLeftToday/unlockedUpTo block (a few milliseconds, at most about a second, because
+// Sétapont reads the step sensor before it reports the balance): call them off the main thread, for example in
+// withContext(Dispatchers.IO). Full description: INTEGRACIO.md in the Sétapont repository (X1wer/Setapont).
+
+/**
+ * Talks to Sétapont's points provider. Before every call it checks that the installed "hu.ulpifex.setapont" is
+ * really Sétapont: its signing certificate must be [RELEASE_CERT_SHA256] (or, only while the game itself is a
+ * debug build, the development machine's debug certificate). Otherwise it answers [Result.NOT_INSTALLED].
+ */
+class SetapontClient(context: Context) {
+    companion object {
+        const val PACKAGE = "hu.ulpifex.setapont"
+        const val AUTHORITY = "hu.ulpifex.setapont.points"
+        const val API_VERSION = 1
+
+        /** Sétapont's release signing certificate (SHA-256). */
+        const val RELEASE_CERT_SHA256 = "97c630e1a245c6c5244cb21278edd528aba760f8af6a6a969a07dd987376a593"
+
+        /** The development machine's Android debug certificate; trusted only when the game is a debug build. */
+        const val DEBUG_CERT_SHA256 = "c22d23a3a273b737b51f98cf253488b9ad6edd3a19f9a6a53c30dc7cbfad067e"
+
+        private val URI: Uri = Uri.parse("content://$AUTHORITY")
+    }
+
+    enum class Result {
+        /** Done: one point was spent, [Spend.levels] levels from [Spend.firstLevel] are open. */
+        OK,
+
+        /** This request id was already booked earlier (nothing was taken again); the levels are in the answer. */
+        ALREADY_DONE,
+
+        /** Not enough points; [Spend.balance] is the current balance. Nothing was taken. */
+        NOT_ENOUGH_POINTS,
+
+        /** lookup: no purchase with this request id. */
+        NOT_FOUND,
+
+        /** Sétapont refused the caller (wrong package or signing key). Nothing was taken. */
+        NOT_ALLOWED,
+
+        /** Sétapont is not installed (or is not the genuine one). Nothing was taken. */
+        NOT_INSTALLED,
+
+        /** The call failed on the way (for example Sétapont's process died): the outcome is unknown, use lookup. */
+        UNAVAILABLE,
+
+        /** Invalid request id or level. Nothing was taken. */
+        BAD_REQUEST,
+    }
+
+    data class Status(val balance: Int, val levelsPerPoint: Int, val stepsPerPoint: Int, val stepsToNextPoint: Int)
+
+    data class Spend(val result: Result, val balance: Int, val firstLevel: Int, val levels: Int) {
+        val lastLevel get() = firstLevel + levels - 1
+    }
+
+    private val app = context.applicationContext
+    private val debuggable = (app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
+    /** True if the genuine Sétapont is installed. */
+    fun isAvailable(): Boolean {
+        val pm = app.packageManager
+        @Suppress("DEPRECATION")
+        val provider = pm.resolveContentProvider(AUTHORITY, 0) ?: return false
+        if (provider.packageName != PACKAGE) return false
+        return hasCert(pm, PACKAGE, RELEASE_CERT_SHA256) || (debuggable && hasCert(pm, PACKAGE, DEBUG_CERT_SHA256))
+    }
+
+    /** The balance and the rules, or null if Sétapont is not available. */
+    fun status(): Status? {
+        val (result, b) = call("status", Bundle())
+        if (result != Result.OK || b == null) return null
+        return Status(b.getInt("balance"), b.getInt("levelsPerPoint"), b.getInt("stepsPerPoint"), b.getInt("stepsToNextPoint"))
+    }
+
+    /**
+     * Spends ONE point; Sétapont answers how many levels it opens (Status.levelsPerPoint, now 10) from [firstLevel].
+     * Call only after the player said yes. [requestId] must be new for every purchase (8–64 characters of
+     * A–Z a–z 0–9 _ -; a UUID is fine) and must be saved BEFORE the call: a repeated call with the same id is never
+     * booked twice (answer ALREADY_DONE).
+     */
+    fun spendForLevels(requestId: String, firstLevel: Int): Spend {
+        val (result, b) = call("spendLevels", Bundle().apply {
+            putString("requestId", requestId)
+            putInt("firstLevel", firstLevel)
+        })
+        return spend(result, b, firstLevel)
+    }
+
+    /** Whether a purchase with this [requestId] was booked (ALREADY_DONE, with its levels) or not (NOT_FOUND). */
+    fun lookup(requestId: String): Spend {
+        val (result, b) = call("lookup", Bundle().apply { putString("requestId", requestId) })
+        return spend(result, b, 0)
+    }
+
+    /** Opens Sétapont (for example from a "collect points" button), or null if it is not installed. */
+    fun openIntent(): Intent? = if (isAvailable()) app.packageManager.getLaunchIntentForPackage(PACKAGE) else null
+
+    private fun spend(result: Result, b: Bundle?, firstLevel: Int) = Spend(
+        result,
+        b?.getInt("balance") ?: 0,
+        b?.getInt("firstLevel", firstLevel) ?: firstLevel,
+        b?.getInt("levels") ?: 0,
+    )
+
+    private fun call(method: String, extras: Bundle): Pair<Result, Bundle?> {
+        if (!isAvailable()) return Result.NOT_INSTALLED to null
+        val b = try {
+            app.contentResolver.call(URI, method, null, extras)
+        } catch (_: Exception) {
+            null
+        } ?: return Result.UNAVAILABLE to null
+        val result = runCatching { Result.valueOf(b.getString("result") ?: "") }.getOrDefault(Result.UNAVAILABLE)
+        return result to b
+    }
+
+    @SuppressLint("PackageManagerGetSignatures") // the old API only before Android 9, with exactly one signer
+    private fun hasCert(pm: PackageManager, pkg: String, sha256Hex: String): Boolean = try {
+        val expected = ByteArray(32) { i -> sha256Hex.substring(i * 2, i * 2 + 2).toInt(16).toByte() }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            pm.hasSigningCertificate(pkg, expected, PackageManager.CERT_INPUT_SHA256)
+        } else {
+            @Suppress("DEPRECATION")
+            val signatures = pm.getPackageInfo(pkg, PackageManager.GET_SIGNATURES).signatures
+            signatures != null && signatures.size == 1 &&
+                MessageDigest.getInstance("SHA-256").digest(signatures[0].toByteArray()).contentEquals(expected)
+        }
+    } catch (_: PackageManager.NameNotFoundException) {
+        false
+    }
+}
+
+/**
+ * The game's side of the rules, ready to use (optional, but both games should behave the same):
+ * - the levels the player can already play stay open ([adoptOpenLevels]);
+ * - every day [freePerDay] (2) new levels open for free, also WITHOUT Sétapont ([openFreeLevel]);
+ * - beyond that, 1 point opens the next 10 levels ([buyLevels], only after the player said yes);
+ * - an interrupted purchase is finished or forgotten at the next start ([recoverPending]), never booked twice.
+ *
+ * Its state lives in the game's own SharedPreferences file [prefsName]. It writes with commit() on purpose: the
+ * purchase id must be on disk before Sétapont is called, or a crash right after could lose a paid purchase.
+ */
+@SuppressLint("ApplySharedPref")
+class SetapontLevelGate(
+    context: Context,
+    private val client: SetapontClient = SetapontClient(context),
+    private val freePerDay: Int = 2,
+    prefsName: String = "setapont_gate",
+    private val now: () -> Long = System::currentTimeMillis,
+) {
+    private companion object {
+        const val UNLOCKED = "unlockedUpTo"
+        const val FREE_DAY = "freeDay"
+        const val FREE_USED = "freeUsed"
+        const val PENDING_ID = "pendingId"
+    }
+
+    private val prefs = context.applicationContext.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+
+    /** The highest open level (at least 1). */
+    val unlockedUpTo: Int get() = prefs.getInt(UNLOCKED, 1).coerceAtLeast(1)
+
+    fun isOpen(level: Int) = level <= unlockedUpTo
+
+    /** Call at every start with the highest level the player may already play: those stay open for good. */
+    fun adoptOpenLevels(highestOpen: Int) {
+        if (highestOpen > unlockedUpTo) prefs.edit().putInt(UNLOCKED, highestOpen).commit()
+    }
+
+    /** Free new levels left today (local calendar day). */
+    fun freeLeftToday(): Int = (freePerDay - usedToday()).coerceAtLeast(0)
+
+    /** Opens the next locked level with today's free allowance. False if none is left today. */
+    @Synchronized
+    fun openFreeLevel(): Boolean {
+        val used = usedToday()
+        if (used >= freePerDay) return false
+        prefs.edit().putInt(UNLOCKED, unlockedUpTo + 1).putInt(FREE_DAY, today()).putInt(FREE_USED, used + 1).commit()
+        return true
+    }
+
+    /**
+     * After the player said yes: spends one point for the levels after [unlockedUpTo]. On OK / ALREADY_DONE the
+     * levels are open when this returns. UNAVAILABLE: the outcome is unknown, the purchase stays pending and
+     * [recoverPending] settles it later (no new purchase is started meanwhile).
+     */
+    @Synchronized
+    fun buyLevels(): SetapontClient.Spend {
+        // An earlier purchase is still unsettled: settle it first. If it was booked, its levels are open now and no
+        // new point is spent; only if it certainly was not booked (NOT_FOUND) does a new purchase start.
+        val earlier = recoverPending()
+        if (earlier != null && earlier.result != SetapontClient.Result.NOT_FOUND) return earlier
+        val first = unlockedUpTo + 1
+        val id = UUID.randomUUID().toString()
+        prefs.edit().putString(PENDING_ID, id).commit() // saved before the call: a crash cannot lose the purchase
+        val r = client.spendForLevels(id, first)
+        settle(r)
+        return r
+    }
+
+    /** Call at the start (off the main thread): finishes a purchase interrupted by a crash or a lost connection. */
+    @Synchronized
+    fun recoverPending(): SetapontClient.Spend? {
+        val id = prefs.getString(PENDING_ID, null) ?: return null
+        val r = client.lookup(id)
+        settle(r)
+        return r
+    }
+
+    private fun settle(r: SetapontClient.Spend) {
+        when (r.result) {
+            SetapontClient.Result.OK, SetapontClient.Result.ALREADY_DONE ->
+                prefs.edit().putInt(UNLOCKED, maxOf(unlockedUpTo, r.lastLevel)).remove(PENDING_ID).commit()
+            SetapontClient.Result.UNAVAILABLE -> Unit // unknown outcome: keep it pending
+            else -> prefs.edit().remove(PENDING_ID).commit() // certainly not booked
+        }
+    }
+
+    private fun usedToday(): Int = if (prefs.getInt(FREE_DAY, 0) == today()) prefs.getInt(FREE_USED, 0) else 0
+
+    private fun today(): Int {
+        val c = Calendar.getInstance().apply { timeInMillis = now() }
+        return c.get(Calendar.YEAR) * 10_000 + (c.get(Calendar.MONTH) + 1) * 100 + c.get(Calendar.DAY_OF_MONTH)
+    }
+}

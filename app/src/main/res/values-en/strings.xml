@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Walk Points</string>
+
+    <!-- first start -->
+    <string name="welcome_title">Hello! This is Walk Points.</string>
+    <string name="welcome_1">I count your steps. You get 1 point for every 1,000 steps, and 2 more when you reach your daily goal.</string>
+    <string name="welcome_2">With the points you can open new levels in Mahjong Nagyi and NagyAnyaCsavar: 1 point opens 10 new levels. 2 new levels a day are free.</string>
+    <string name="welcome_3">For this I ask for permission to notice your movement (your steps) and to send notifications. Your steps stay on this phone.</string>
+    <string name="welcome_start">Let\'s start!</string>
+
+    <!-- home -->
+    <string name="settings">Settings</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="steps_word">steps</string>
+    <plurals name="steps_today_cd">
+        <item quantity="one">%1$s step today</item>
+        <item quantity="other">%1$s steps today</item>
+    </plurals>
+    <string name="goal_reached_today">✓ Well done! You reached your goal today.</string>
+    <string name="goal_left">%1$s more steps to your goal (%2$s).</string>
+    <plurals name="goal_progress_cd">
+        <item quantity="one">%d percent of the daily goal done</item>
+        <item quantity="other">%d percent of the daily goal done</item>
+    </plurals>
+    <string name="distance_about">About %1$s of walking</string>
+    <string name="your_points">Your points</string>
+    <plurals name="points_cd">
+        <item quantity="one">You have %d point</item>
+        <item quantity="other">You have %d points</item>
+    </plurals>
+    <string name="next_point_in">%1$s more steps to the next point.</string>
+    <plurals name="point_opens_levels">
+        <item quantity="one">1 point = %d new level in the games.</item>
+        <item quantity="other">1 point = %d new levels in the games.</item>
+    </plurals>
+    <string name="streak">Streak</string>
+    <plurals name="streak_days">
+        <item quantity="one">You reached your goal %d day in a row.</item>
+        <item quantity="other">You reached your goal %d days in a row.</item>
+    </plurals>
+    <string name="streak_none">Reach your goal today to start a new streak!</string>
+    <string name="chart">Chart</string>
+    <string name="achievements">Achievements</string>
+    <string name="my_points">My points</string>
+    <string name="warn_permission">Counting steps needs a permission (physical activity).</string>
+    <string name="grant_permission">Give permission</string>
+    <string name="open_app_settings">Open settings</string>
+    <string name="warn_no_sensor">This phone has neither a step sensor nor an accelerometer, so I cannot count steps.</string>
+    <string name="warn_fallback_off">This phone has no step sensor. In the Settings you can switch on counting with the accelerometer.</string>
+
+    <!-- chart -->
+    <string name="back">Back</string>
+    <string name="days_7">7 days</string>
+    <string name="days_30">30 days</string>
+    <string name="chart_day_cd">%1$s, %2$s: %3$s steps</string>
+    <string name="chart_cd">Bar chart. %1$s</string>
+    <string name="chart_goal_line">The dashed line is the daily goal. Green bar: you reached the goal that day.</string>
+    <string name="summary">Summary</string>
+    <string name="summary_total">Total: %1$s steps</string>
+    <string name="summary_average">Average: %1$s steps a day</string>
+    <string name="summary_best">Best day: %1$s, %2$s steps</string>
+    <plurals name="summary_goal_days">
+        <item quantity="one">You reached the daily goal on %d day.</item>
+        <item quantity="other">You reached the daily goal on %d days.</item>
+    </plurals>
+    <string name="by_day">Days</string>
+    <plurals name="steps_n">
+        <item quantity="one">%1$s step</item>
+        <item quantity="other">%1$s steps</item>
+    </plurals>
+    <string name="goal_reached_short">✓ goal reached</string>
+
+    <!-- achievements -->
+    <plurals name="streak_now">
+        <item quantity="one">Your streak now: %d day.</item>
+        <item quantity="other">Your streak now: %d days.</item>
+    </plurals>
+    <plurals name="streak_best">
+        <item quantity="one">Your longest streak: %d day.</item>
+        <item quantity="other">Your longest streak: %d days.</item>
+    </plurals>
+    <string name="achievements_done">Achievements: %1$d / %2$d</string>
+    <string name="achievements_none">None yet. The first one: reach your daily goal once!</string>
+    <string name="achievements_next">Still waiting for you</string>
+    <string name="achievement_reached_on">Reached: %1$s</string>
+    <string name="achievement_progress">So far: %1$s / %2$s</string>
+    <string name="ach_first_goal">The first goal</string>
+    <string name="ach_first_goal_desc">You reached your daily goal once.</string>
+    <plurals name="ach_goals">
+        <item quantity="one">%d goal day</item>
+        <item quantity="other">%d goal days</item>
+    </plurals>
+    <string name="ach_goals_desc">You reached your daily goal on %1$s days.</string>
+    <plurals name="ach_streak">
+        <item quantity="one">%d day in a row</item>
+        <item quantity="other">%d days in a row</item>
+    </plurals>
+    <string name="ach_streak_desc">You reached your goal %1$s days in a row.</string>
+    <string name="ach_day">%1$s steps in one day</string>
+    <string name="ach_day_desc">You walked %1$s steps in a single day.</string>
+    <string name="ach_total">%1$s steps in total</string>
+    <string name="ach_total_desc">You have walked %1$s steps since you started using Walk Points.</string>
+
+    <!-- points -->
+    <string name="how_to_earn">How do I get points?</string>
+    <string name="earn_steps">Every %1$s steps: 1 point.</string>
+    <plurals name="earn_goal">
+        <item quantity="one">Reaching the daily goal: +%d point.</item>
+        <item quantity="other">Reaching the daily goal: +%d points.</item>
+    </plurals>
+    <string name="how_to_spend">What can I spend them on?</string>
+    <plurals name="spend_levels">
+        <item quantity="one">1 point = %d new level in Mahjong Nagyi or NagyAnyaCsavar.</item>
+        <item quantity="other">1 point = %d new levels in Mahjong Nagyi or NagyAnyaCsavar.</item>
+    </plurals>
+    <string name="spend_free">2 new levels a day are free without points, and finished levels can always be played again for free.</string>
+    <string name="open_game">Open %1$s</string>
+    <string name="history">History</string>
+    <string name="history_empty">Nothing yet. Go for a walk!</string>
+    <string name="hist_steps">For steps</string>
+    <string name="hist_goal">Daily goal reached</string>
+    <string name="hist_gift">Gift</string>
+    <string name="hist_levels">%1$s: levels %2$d–%3$d</string>
+    <plurals name="hist_plus_cd">
+        <item quantity="one">plus %d point</item>
+        <item quantity="other">plus %d points</item>
+    </plurals>
+    <plurals name="hist_minus_cd">
+        <item quantity="one">minus %d point</item>
+        <item quantity="other">minus %d points</item>
+    </plurals>
+
+    <!-- settings -->
+    <string name="set_goal">Daily goal</string>
+    <string name="set_goal_less">Lower the daily goal</string>
+    <string name="set_goal_more">Raise the daily goal</string>
+    <string name="set_text_size">Text size</string>
+    <string name="size_normal">Normal</string>
+    <string name="size_large">Larger</string>
+    <string name="size_largest">Largest</string>
+    <string name="set_colors">Colours</string>
+    <string name="colors_light">Light</string>
+    <string name="colors_dark">Dark</string>
+    <string name="set_notify_goal">Notify me when I reach the goal</string>
+    <string name="notifications_off">Notifications are switched off in the phone\'s settings.</string>
+    <string name="set_step_length">Step length (for the distance)</string>
+    <string name="cm">%1$d cm</string>
+    <string name="set_step_length_less">Shorter step length</string>
+    <string name="set_step_length_more">Longer step length</string>
+    <string name="set_fallback">Counting with the accelerometer</string>
+    <string name="set_fallback_desc">This phone has no step sensor. I can count steps with the accelerometer too, but it uses more battery and is less accurate.</string>
+    <string name="set_fallback_switch">Count with the accelerometer</string>
+    <string name="set_rules">Point rules</string>
+    <string name="set_rules_desc">These need not be changed. If they are, the change applies in the games at once.</string>
+    <string name="rule_steps_per_point">Steps for 1 point:</string>
+    <string name="rule_levels_per_point">New levels 1 point opens:</string>
+    <string name="rule_goal_bonus">Reward for the daily goal:</string>
+    <string name="less">Less</string>
+    <string name="more">More</string>
+    <plurals name="levels_n">
+        <item quantity="one">%d level</item>
+        <item quantity="other">%d levels</item>
+    </plurals>
+    <plurals name="points_n">
+        <item quantity="one">%d point</item>
+        <item quantity="other">%d points</item>
+    </plurals>
+    <string name="gift_button">Give gift points</string>
+    <string name="gift_title">Gift points</string>
+    <string name="gift_desc">If someone cannot walk for a while, they can get points as a gift. The history shows them as “Gift”.</string>
+    <plurals name="gift_give">
+        <item quantity="one">Give %d point</item>
+        <item quantity="other">Give %d points</item>
+    </plurals>
+    <string name="cancel">Cancel</string>
+    <string name="about">About</string>
+    <string name="sensor_counter">This phone has a step sensor: I count with it.</string>
+    <string name="sensor_accelerometer">This phone has no step sensor: I count with the accelerometer.</string>
+    <string name="sensor_none">This phone has no step sensor.</string>
+    <string name="service_running">Counting in the background is on.</string>
+    <string name="service_stopped">Counting in the background is not running now.</string>
+    <string name="about_text">No internet, no ads, no tracking. Your steps and points are only on this phone. Free software (GPL-3.0).</string>
+    <string name="version">Version: %1$s</string>
+
+    <!-- notifications -->
+    <string name="channel_steps">Step counting</string>
+    <string name="channel_steps_desc">A quiet notification while Walk Points counts your steps in the background.</string>
+    <string name="channel_goal">Goal reached</string>
+    <string name="channel_goal_desc">A notification when you reach your daily goal.</string>
+    <string name="notif_service_title">Walk Points is counting your steps</string>
+    <string name="notif_service_text">Today %1$s steps · %2$s points</string>
+    <string name="notif_goal_title">Well done! You reached today\'s goal.</string>
+    <string name="notif_goal_text">You have walked your %1$s steps today.</string>
+    <plurals name="notif_goal_bonus">
+        <item quantity="one">+%d point reward.</item>
+        <item quantity="other">+%d points reward.</item>
+    </plurals>
+    <plurals name="notif_goal_streak">
+        <item quantity="one">%d day in a row now!</item>
+        <item quantity="other">%d days in a row now!</item>
+    </plurals>
+</resources>

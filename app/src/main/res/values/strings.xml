@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sétapont</string>
+
+    <!-- first start -->
+    <string name="welcome_title">Szia! Ez a Sétapont.</string>
+    <string name="welcome_1">Megszámolom a lépéseidet. Minden 1000 lépésért 1 pontot kapsz, és ha eléred a napi célodat, még 2-t.</string>
+    <string name="welcome_2">A pontokkal új szinteket nyithatsz a Mahjong Nagyiban és a NagyAnyaCsavarban: 1 pont 10 új szintet nyit. Naponta 2 új szint pont nélkül is jár.</string>
+    <string name="welcome_3">Ehhez engedélyt kérek a mozgásod (a lépéseid) figyelésére és értesítések küldésére. A lépéseid csak ezen a telefonon maradnak.</string>
+    <string name="welcome_start">Kezdjük!</string>
+
+    <!-- home -->
+    <string name="settings">Beállítások</string>
+    <string name="today">Ma</string>
+    <string name="yesterday">Tegnap</string>
+    <string name="steps_word">lépés</string>
+    <plurals name="steps_today_cd">
+        <item quantity="one">Ma %1$s lépés</item>
+        <item quantity="other">Ma %1$s lépés</item>
+    </plurals>
+    <string name="goal_reached_today">✓ Ügyes vagy! Ma elérted a célodat.</string>
+    <string name="goal_left">Még %1$s lépés a célig (%2$s).</string>
+    <plurals name="goal_progress_cd">
+        <item quantity="one">A napi cél %d százaléka megvan</item>
+        <item quantity="other">A napi cél %d százaléka megvan</item>
+    </plurals>
+    <string name="distance_about">Kb. %1$s gyaloglás</string>
+    <string name="your_points">Pontjaid</string>
+    <plurals name="points_cd">
+        <item quantity="one">%d pontod van</item>
+        <item quantity="other">%d pontod van</item>
+    </plurals>
+    <string name="next_point_in">Még %1$s lépés a következő pontig.</string>
+    <plurals name="point_opens_levels">
+        <item quantity="one">1 pont = %d új szint a játékokban.</item>
+        <item quantity="other">1 pont = %d új szint a játékokban.</item>
+    </plurals>
+    <string name="streak">Sorozat</string>
+    <plurals name="streak_days">
+        <item quantity="one">%d napja éred el a célodat.</item>
+        <item quantity="other">%d napja egymás után éred el a célodat.</item>
+    </plurals>
+    <string name="streak_none">Érd el ma a célodat, és kezdődik egy új sorozat!</string>
+    <string name="chart">Grafikon</string>
+    <string name="achievements">Elért célok</string>
+    <string name="my_points">Pontjaim</string>
+    <string name="warn_permission">A lépések számolásához engedély kell (testmozgás).</string>
+    <string name="grant_permission">Engedély megadása</string>
+    <string name="open_app_settings">Beállítások megnyitása</string>
+    <string name="warn_no_sensor">Ebben a telefonban sem lépésérzékelő, sem gyorsulásmérő nincs, ezért nem tudok lépést számolni.</string>
+    <string name="warn_fallback_off">A telefonban nincs lépésérzékelő. A Beállításokban bekapcsolhatod a számolást a gyorsulásmérővel.</string>
+
+    <!-- chart -->
+    <string name="back">Vissza</string>
+    <string name="days_7">7 nap</string>
+    <string name="days_30">30 nap</string>
+    <string name="chart_day_cd">%1$s, %2$s: %3$s lépés</string>
+    <string name="chart_cd">Oszlopdiagram. %1$s</string>
+    <string name="chart_goal_line">A szaggatott vonal a napi cél. Zöld oszlop: aznap elérted a célt.</string>
+    <string name="summary">Összesítés</string>
+    <string name="summary_total">Összesen: %1$s lépés</string>
+    <string name="summary_average">Átlag: %1$s lépés naponta</string>
+    <string name="summary_best">Legjobb nap: %1$s, %2$s lépés</string>
+    <plurals name="summary_goal_days">
+        <item quantity="one">A napi célt %d napon érted el.</item>
+        <item quantity="other">A napi célt %d napon érted el.</item>
+    </plurals>
+    <string name="by_day">Napok</string>
+    <plurals name="steps_n">
+        <item quantity="one">%1$s lépés</item>
+        <item quantity="other">%1$s lépés</item>
+    </plurals>
+    <string name="goal_reached_short">✓ cél elérve</string>
+
+    <!-- achievements -->
+    <plurals name="streak_now">
+        <item quantity="one">Most %d napos sorozatod van.</item>
+        <item quantity="other">Most %d napos sorozatod van.</item>
+    </plurals>
+    <plurals name="streak_best">
+        <item quantity="one">A leghosszabb sorozatod: %d nap.</item>
+        <item quantity="other">A leghosszabb sorozatod: %d nap.</item>
+    </plurals>
+    <string name="achievements_done">Elért célok: %1$d / %2$d</string>
+    <string name="achievements_none">Még nincs. Az első: érd el egyszer a napi célodat!</string>
+    <string name="achievements_next">Ezek várnak még rád</string>
+    <string name="achievement_reached_on">Elérve: %1$s</string>
+    <string name="achievement_progress">Eddig: %1$s / %2$s</string>
+    <string name="ach_first_goal">Az első cél</string>
+    <string name="ach_first_goal_desc">Egyszer elérted a napi célodat.</string>
+    <plurals name="ach_goals">
+        <item quantity="one">%d elért nap</item>
+        <item quantity="other">%d elért nap</item>
+    </plurals>
+    <string name="ach_goals_desc">%1$s napon elérted a napi célodat.</string>
+    <plurals name="ach_streak">
+        <item quantity="one">%d nap egymás után</item>
+        <item quantity="other">%d nap egymás után</item>
+    </plurals>
+    <string name="ach_streak_desc">%1$s napig egymás után elérted a célodat.</string>
+    <string name="ach_day">%1$s lépés egy nap alatt</string>
+    <string name="ach_day_desc">Egyetlen nap alatt %1$s lépést tettél.</string>
+    <string name="ach_total">Összesen %1$s lépés</string>
+    <string name="ach_total_desc">Mióta a Sétapontot használod, %1$s lépést tettél.</string>
+
+    <!-- points -->
+    <string name="how_to_earn">Hogyan kapok pontot?</string>
+    <string name="earn_steps">Minden %1$s lépés: 1 pont.</string>
+    <plurals name="earn_goal">
+        <item quantity="one">A napi cél elérése: +%d pont.</item>
+        <item quantity="other">A napi cél elérése: +%d pont.</item>
+    </plurals>
+    <string name="how_to_spend">Mire költhetem?</string>
+    <plurals name="spend_levels">
+        <item quantity="one">1 pont = %d új szint a Mahjong Nagyiban vagy a NagyAnyaCsavarban.</item>
+        <item quantity="other">1 pont = %d új szint a Mahjong Nagyiban vagy a NagyAnyaCsavarban.</item>
+    </plurals>
+    <string name="spend_free">Naponta 2 új szint pont nélkül is jár, és a kész szinteket mindig ingyen újra játszhatod.</string>
+    <string name="open_game">%1$s megnyitása</string>
+    <string name="history">Előzmények</string>
+    <string name="history_empty">Még nincs semmi. Indulj el egy sétára!</string>
+    <string name="hist_steps">Lépésekért</string>
+    <string name="hist_goal">Napi cél elérve</string>
+    <string name="hist_gift">Ajándék</string>
+    <string name="hist_levels">%1$s: %2$d–%3$d. szint</string>
+    <plurals name="hist_plus_cd">
+        <item quantity="one">plusz %d pont</item>
+        <item quantity="other">plusz %d pont</item>
+    </plurals>
+    <plurals name="hist_minus_cd">
+        <item quantity="one">mínusz %d pont</item>
+        <item quantity="other">mínusz %d pont</item>
+    </plurals>
+
+    <!-- settings -->
+    <string name="set_goal">Napi cél</string>
+    <string name="set_goal_less">Napi cél csökkentése</string>
+    <string name="set_goal_more">Napi cél növelése</string>
+    <string name="set_text_size">Betűméret</string>
+    <string name="size_normal">Normál</string>
+    <string name="size_large">Nagyobb</string>
+    <string name="size_largest">Legnagyobb</string>
+    <string name="set_colors">Színek</string>
+    <string name="colors_light">Világos</string>
+    <string name="colors_dark">Sötét</string>
+    <string name="set_notify_goal">Értesítés, ha elérted a célt</string>
+    <string name="notifications_off">Az értesítések ki vannak kapcsolva a telefon beállításaiban.</string>
+    <string name="set_step_length">Lépéshossz (a távolsághoz)</string>
+    <string name="cm">%1$d cm</string>
+    <string name="set_step_length_less">Lépéshossz csökkentése</string>
+    <string name="set_step_length_more">Lépéshossz növelése</string>
+    <string name="set_fallback">Számolás gyorsulásmérővel</string>
+    <string name="set_fallback_desc">Ebben a telefonban nincs lépésérzékelő. A gyorsulásmérővel is tudok lépést számolni, de így több akkumulátort fogyaszt, és kevésbé pontos.</string>
+    <string name="set_fallback_switch">Számolás gyorsulásmérővel</string>
+    <string name="set_rules">Pontszabályok</string>
+    <string name="set_rules_desc">Ezeket nem kell megváltoztatni. Ha mégis, a változás a játékokban is azonnal érvényes.</string>
+    <string name="rule_steps_per_point">Ennyi lépés ér 1 pontot:</string>
+    <string name="rule_levels_per_point">1 pont ennyi új szintet nyit:</string>
+    <string name="rule_goal_bonus">Jutalom a napi célért:</string>
+    <string name="less">Kevesebb</string>
+    <string name="more">Több</string>
+    <plurals name="levels_n">
+        <item quantity="one">%d szint</item>
+        <item quantity="other">%d szint</item>
+    </plurals>
+    <plurals name="points_n">
+        <item quantity="one">%d pont</item>
+        <item quantity="other">%d pont</item>
+    </plurals>
+    <string name="gift_button">Ajándékpont adása</string>
+    <string name="gift_title">Ajándékpont</string>
+    <string name="gift_desc">Ha valaki egy ideig nem tud sétálni, kaphat ajándékba pontot. Az előzményekben „Ajándék” néven látszik.</string>
+    <plurals name="gift_give">
+        <item quantity="one">%d pontot adok</item>
+        <item quantity="other">%d pontot adok</item>
+    </plurals>
+    <string name="cancel">Mégse</string>
+    <string name="about">Névjegy</string>
+    <string name="sensor_counter">A telefonban van lépésérzékelő: ezzel számolok.</string>
+    <string name="sensor_accelerometer">A telefonban nincs lépésérzékelő: a gyorsulásmérővel számolok.</string>
+    <string name="sensor_none">A telefonban nincs lépésérzékelő.</string>
+    <string name="service_running">A háttérben számolás fut.</string>
+    <string name="service_stopped">A háttérben számolás most nem fut.</string>
+    <string name="about_text">Nincs internet, reklám és követés. A lépéseid és a pontjaid csak ezen a telefonon vannak. Szabad szoftver (GPL-3.0).</string>
+    <string name="version">Verzió: %1$s</string>
+
+    <!-- notifications -->
+    <string name="channel_steps">Lépésszámlálás</string>
+    <string name="channel_steps_desc">Csendes értesítés, amíg a Sétapont a háttérben számolja a lépéseket.</string>
+    <string name="channel_goal">Elért cél</string>
+    <string name="channel_goal_desc">Értesítés, ha elérted a napi célodat.</string>
+    <string name="notif_service_title">A Sétapont számolja a lépéseidet</string>
+    <string name="notif_service_text">Ma %1$s lépés · %2$s pont</string>
+    <string name="notif_goal_title">Ügyes vagy! Elérted a mai célodat.</string>
+    <string name="notif_goal_text">Ma már megvan a %1$s lépés.</string>
+    <plurals name="notif_goal_bonus">
+        <item quantity="one">+%d pont jutalom.</item>
+        <item quantity="other">+%d pont jutalom.</item>
+    </plurals>
+    <plurals name="notif_goal_streak">
+        <item quantity="one">Már %d napja egymás után!</item>
+        <item quantity="other">Már %d napja egymás után!</item>
+    </plurals>
+</resources>
